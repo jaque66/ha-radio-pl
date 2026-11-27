@@ -1,8 +1,8 @@
 # Radio RMF ON i ZET – Home Assistant
 
-**PL** – Integracja Home Assistanta z internetowymi stacjami **RMF ON** (lista pobierana z rmfon.pl) i **Eurozet** (Radio ZET, Chillizet, Meloradio, Antyradio). Zawiera **własną kartę Lovelace** `custom:radio-pl-card` – nie trzeba jej instalować osobno ani dodawać zasobu: integracja ładuje ją sama.
+**PL** – Integracja Home Assistanta z internetowymi stacjami **RMF ON** (lista pobierana z rmfon.pl) i **Eurozet** (Radio ZET, Chilli ZET i kanały tematyczne). Zawiera **własną kartę Lovelace** `custom:radio-pl-card` – nie trzeba jej instalować osobno ani dodawać zasobu: integracja ładuje ją sama.
 
-**EN** – Home Assistant integration for the **RMF ON** (station list from rmfon.pl) and **Eurozet** internet radio stations (Radio ZET, Chillizet, Meloradio, Antyradio). It ships its **own Lovelace card** `custom:radio-pl-card` – no separate install or Lovelace resource is needed: the integration loads it automatically.
+**EN** – Home Assistant integration for the **RMF ON** (station list from rmfon.pl) and **Eurozet** internet radio stations (Radio ZET, Chilli ZET and themed channels). It ships its **own Lovelace card** `custom:radio-pl-card` – no separate install or Lovelace resource is needed: the integration loads it automatically.
 
 ## Funkcje / Features
 - Lista stacji z wyszukiwarką i ostatnio granymi, wybór odtwarzacza (Cast, ESPHome, Sonos, DLNA… dowolny `media_player` z obsługą odtwarzania mediów), głośność, **minutnik usypiania** (`radio_pl.sleep`).
