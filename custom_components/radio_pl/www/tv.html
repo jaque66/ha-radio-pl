@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radio TV</title>
+<style>
+html,body,*{cursor:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#050912;color:#eaf2ff;font-family:Roboto,'Segoe UI',sans-serif}
+#sh{position:fixed;left:0;top:0;right:0;bottom:0;background:radial-gradient(1100px 650px at 12% 8%,rgba(103,232,249,.20),transparent 62%),radial-gradient(1000px 700px at 92% 96%,rgba(167,139,250,.26),transparent 62%),radial-gradient(700px 500px at 60% 50%,rgba(244,114,182,.08),transparent 65%),linear-gradient(170deg,#0a1226 0%,#060b1a 55%,#050912 100%)}
+#stage{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden}
+.w{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:0 7vw;box-sizing:border-box}
+.cv{flex:none;width:24vw;height:24vw;max-width:340px;max-height:340px;border-radius:30px;background-size:cover;background-position:center;background-color:#0d1428;border:2px solid rgba(103,232,249,.55);box-shadow:0 0 5vw rgba(103,232,249,.28),0 0 9vw rgba(167,139,250,.22);margin-right:4.5vw}
+.ti{min-width:0;flex:1}
+.st{display:inline-block;padding:.7vw 1.8vw;border-radius:999px;background:linear-gradient(145deg,rgba(40,52,84,.78),rgba(14,20,38,.86));border:1px solid rgba(255,255,255,.16);font-size:1.9vw;font-weight:600;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 .4vw 2vw rgba(0,0,0,.35)}
+.eq{display:inline-block;width:30px;height:24px;margin-right:14px;vertical-align:middle;white-space:nowrap}.eq b{-webkit-transform-origin:50% 100%;transform-origin:50% 100%;display:inline-block;width:6px;margin-right:5px;height:100%;background:#67e8f9;box-shadow:0 0 8px #67e8f9;border-radius:3px;vertical-align:bottom;-webkit-animation:eq 1s ease-in-out infinite;animation:eq 1s ease-in-out infinite}.eq b:nth-child(2){-webkit-animation-delay:.25s;animation-delay:.25s;background:#a78bfa;box-shadow:0 0 8px #a78bfa}.eq b:nth-child(3){-webkit-animation-delay:.5s;animation-delay:.5s;background:#f472b6;box-shadow:0 0 8px #f472b6}
+@-webkit-keyframes eq{0%,100%{-webkit-transform:scaleY(.2)}50%{-webkit-transform:scaleY(1)}}@keyframes eq{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+.t{margin:2.4vw 0 .6vw;font-size:4.6vw;font-weight:600;line-height:1.15;overflow:hidden;white-space:nowrap}
+.a{font-size:2.8vw;color:#b9c6ff;opacity:.92;overflow:hidden;white-space:nowrap}
+.mq i{display:inline-block;font-style:normal}.mq.go i{-webkit-animation:mq var(--d,14s) linear infinite;animation:mq var(--d,14s) linear infinite}
+@-webkit-keyframes mq{to{-webkit-transform:translateX(-50%)}}@keyframes mq{to{transform:translateX(-50%)}}
+.ck{position:absolute;top:2.6vw;right:4.5vw;font-size:6vw;font-weight:200;line-height:1;text-align:right;letter-spacing:-.02em;background:-webkit-linear-gradient(left,#fff 10%,#67e8f9 50%,#a78bfa 90%);background:linear-gradient(100deg,#fff 10%,#67e8f9 50%,#a78bfa 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ck small{display:block;font-size:1.5vw;font-weight:300;letter-spacing:.16em;text-transform:uppercase;margin-top:.5vw;-webkit-text-fill-color:#aab8d8;opacity:.9}
+.wx{position:absolute;top:2.6vw;left:4.5vw;display:flex;align-items:center;padding:.8vw 2vw .8vw .8vw;border-radius:999px;background:linear-gradient(145deg,rgba(40,52,84,.78),rgba(14,20,38,.86));border:1px solid rgba(255,255,255,.14);box-shadow:0 .4vw 2vw rgba(0,0,0,.35)}
+.wx:empty{display:none}.wx .wi{width:4.6vw;height:4.6vw;border-radius:50%;display:-webkit-box;display:flex;align-items:center;justify-content:center;margin-right:1.2vw;background:radial-gradient(circle at 35% 30%,#16284a,#070c18 76%);border:1.5px solid rgba(103,232,249,.7);box-shadow:0 0 1.2vw rgba(103,232,249,.4)}.wx svg{width:3vw;height:3vw}.wx b{display:block;font-size:3.2vw;font-weight:300;line-height:1}.wx small{display:block;font-size:1.3vw;opacity:.75;margin-top:.3vw;letter-spacing:.08em;text-transform:uppercase}
+.au{position:absolute;bottom:3.4vw;left:7vw;font-size:1.1vw;letter-spacing:.4em;opacity:.45}
+#src{display:none;position:absolute;left:3vw;right:3vw;bottom:1vw;text-align:center;font-size:.95vw;line-height:1.3;opacity:.5;color:#aab8d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+#err{position:fixed;left:8px;bottom:8px;right:8px;font:14px monospace;color:#ff8a8a;z-index:9}
+</style></head><body>
+<div id="sh"></div><div id="stage"><div class="wx" id="wx"></div><div class="ck" id="ck"></div>
+<div class="w"><div class="cv" id="cv"></div><div class="ti"><span class="st"><span class="eq"><b></b><b></b><b></b></span><span id="sn">Radio</span></span><div class="t mq" id="tt"><i></i></div><div class="a mq" id="ar"><i></i></div></div></div>
+<div class="au">RADIO</div><div id="src"></div><div id="stt" style="position:absolute;right:3vw;bottom:3.4vw;font-size:1vw;opacity:.35"></div></div><div id="err"></div><audio id="au" autoplay></audio>
+<script>
+function fit(){var h=Math.min(window.innerHeight||9999,screen.height||9999,Math.round((window.innerWidth||1280)*9/16)+0);document.getElementById('stage').style.bottom='auto';document.getElementById('stage').style.height=h+'px';}
+fit();window.onresize=fit;
+window.onerror=function(m,u,l){document.getElementById('err').textContent+=m+' @'+l+' ';};
+(function(){
+var au=document.getElementById('au'),cur='',last='';
+function mq(id,txt){var el=document.getElementById(id);if(el.getAttribute('data-t')===txt)return;el.setAttribute('data-t',txt);var i=el.firstChild;i.textContent=txt;el.className=el.className.replace(' go','');
+ setTimeout(function(){if(i.scrollWidth>el.clientWidth+2){i.textContent=txt+'   '+txt+'   ';el.style.setProperty('--d',Math.max(10,txt.length*.45)+'s');el.className+=' go';}},50);}
+function clock(){var d=new Date(),h=('0'+d.getHours()).slice(-2),m=('0'+d.getMinutes()).slice(-2);document.getElementById('ck').innerHTML=h+':'+m+'<small>'+d.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})+'</small>';}
+var WXI={sunny:['<circle cx="32" cy="32" r="11" fill="#ffd36b"/><g stroke="#ffd36b" stroke-width="3" stroke-linecap="round"><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/></g>','Słonecznie'],
+'clear-night':['<path d="M42 40A18 18 0 0 1 24 12a18 18 0 1 0 26 28z" fill="#cfe3ff"/>','Pogodna noc'],
+cloudy:['<path d="M18 46a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="#b9c8de"/>','Pochmurno'],
+partlycloudy:['<circle cx="24" cy="24" r="9" fill="#ffd36b"/><path d="M20 50a9 9 0 0 1 1-18 13 13 0 0 1 25 4 7 7 0 0 1-1 14z" fill="#b9c8de"/>','Częściowe zachmurzenie'],
+rainy:['<path d="M18 36a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="#9fb4d0"/><g stroke="#6fc3ff" stroke-width="3" stroke-linecap="round"><path d="M22 44l-3 8M32 44l-3 8M42 44l-3 8"/></g>','Deszcz'],
+snowy:['<path d="M18 36a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="#b9c8de"/><g fill="#fff"><circle cx="22" cy="48" r="2.5"/><circle cx="32" cy="52" r="2.5"/><circle cx="42" cy="48" r="2.5"/></g>','Śnieg'],
+lightning:['<path d="M18 36a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="#7d8aa3"/><path d="M34 34l-8 12h7l-3 10 11-14h-7z" fill="#ffd36b"/>','Burza'],
+fog:['<g stroke="#b9c8de" stroke-width="4" stroke-linecap="round"><path d="M12 24h40M16 34h36M12 44h40"/></g>','Mgła'],
+windy:['<g stroke="#b9c8de" stroke-width="4" stroke-linecap="round" fill="none"><path d="M10 26h30a6 6 0 1 0-6-6M10 38h40a6 6 0 1 1-6 6"/></g>','Wietrznie']};
+WXI['snowy-rainy']=WXI.snowy;WXI.pouring=WXI.rainy;WXI['lightning-rainy']=WXI.lightning;WXI.hail=WXI.snowy;WXI['windy-variant']=WXI.windy;WXI.exceptional=WXI.cloudy;
+function wxdraw(w){var el=document.getElementById('wx');if(!w||(w.temp==null&&!w.cond)){el.innerHTML='';return;}var i=WXI[w.cond]||WXI.cloudy,t=w.temp==null?'':String(w.temp).replace('.',',')+'°',k=(i[1]||'')+(w.hum!=null?' · '+Math.round(w.hum)+'%':'');
+ var key=t+'|'+k+'|'+w.cond;if(el.getAttribute('data-k')===key)return;el.setAttribute('data-k',key);el.innerHTML='<div class="wi"><svg viewBox="0 0 64 64">'+i[0]+'</svg></div><div><b>'+t+'</b><small>'+k+'</small></div>';}
+function draw(r){
+ wxdraw(r&&r.weather);
+ if(!r||!r.station)return;var st=r.station;document.getElementById('sn').textContent=st.name;
+ if(st.url&&st.url!==cur){cur=st.url;au.src=cur;document.getElementById('src').textContent='Strumień: '+cur+'  ·  strona: '+location.origin+'  ·  urządzenie: '+(DEV||'-');var p=au.play();if(p&&p.catch)p.catch(function(){});}
+ var img=(r.cover||st.logo||'').replace('/100_100_','/200_200_');
+ var lag=Math.max(0,Math.min(40,(r.lag||0)+(LAGX||0)))*1000,it={at:Date.now()+lag,img:img,tt:r.title||st.name,ar:r.title?(r.artist||''):(r.gap?'Wiadomości lub reklamy':'Na żywo')};if(st.url!==q.u){q.u=st.url;q.l=[];apply(it);}else{var L=q.l[q.l.length-1];if(!L||L.tt!==it.tt||L.ar!==it.ar||L.img!==it.img)q.l.push(it);}}
+var q={u:'',l:[]},LAGX=parseFloat((/[?&]lag=([^&]*)/.exec(location.search)||[0,0])[1])||0;
+function apply(it){if(it.img!==last){last=it.img;document.getElementById('cv').style.backgroundImage=it.img?"url('"+it.img+"')":'none';}mq('tt',it.tt);mq('ar',it.ar);}
+setInterval(function(){while(q.l.length&&q.l[0].at<=Date.now())apply(q.l.shift());},500);
+var DEV=(/[?&]d=([^&]*)/.exec(location.search)||[0,''])[1];DEV=decodeURIComponent(DEV);var okAt='',errs=0;
+function stat(){var d=new Date(),el=document.getElementById('stt');if(el)el.textContent='odśw. '+okAt+(errs?' · błędy: '+errs:'');}
+function poll(){var x=new XMLHttpRequest();x.open('GET','/radio_pl/np?d='+encodeURIComponent(DEV)+'&t='+Date.now());x.timeout=8000;
+ x.onload=function(){try{draw(JSON.parse(x.responseText));var d=new Date();okAt=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);}catch(e){errs++;}stat();};
+ x.onerror=x.ontimeout=function(){errs++;stat();};x.send();}
+au.addEventListener('error',function(){setTimeout(function(){if(cur){au.src=cur;au.play();}},5000);});
+try{var de=document.documentElement;(de.requestFullscreen||de.webkitRequestFullscreen||function(){}).call(de);}catch(e){}
+clock();setInterval(clock,20000);poll();setInterval(poll,5000);
+})();
+</script></body></html>

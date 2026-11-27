@@ -1,0 +1,252 @@
+/* Radio RMF ON i ZET - karta Lovelace (integracja radio_pl).
+ * Wybór stacji RMF ON i Eurozet, wybór jednego lub wielu odtwarzaczy HA naraz,
+ * co gra (tytuł z RMF ON / ICY), sterowanie (pauza, stop, głośność, wyciszenie).
+ */
+const RPL_VER = '1.2.2';
+const SUPPORT_PLAY_MEDIA = 512;
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+};
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+// klucz porównawczy adresu strumienia: ostatni element ścieżki (serwery CDN zmieniają host przy przekierowaniu)
+const urlKey = (u) => { try { const p = new URL(u).pathname.split('/').filter(Boolean); return (p[p.length - 1] || '').toLowerCase(); } catch (e) { return ''; } };
+const initials = (n) => { const w = String(n).replace(/RMF|ZET|Radio/gi, (m) => m).split(/\s+/).filter(Boolean); return (w[0] === 'Radio' && w[1] ? w[1] : w[0] || '').slice(0, 3).toUpperCase(); };
+
+const CSS = `
+:host { display: block; } [hidden] { display: none !important; }
+ha-card { padding: 14px 14px 16px; overflow: hidden; }
+.hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.hd h2 { margin: 0; font-size: 18px; font-weight: 700; flex: 1; color: var(--primary-text-color); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.pill { border: 1px solid var(--divider-color); background: transparent; border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; }
+.pill.act { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
+.devs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin-bottom: 12px; padding: 10px; border-radius: 14px; background: var(--secondary-background-color); }
+.dv { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; border: 1px solid transparent; background: transparent; text-align: left; color: var(--primary-text-color); min-width: 0; }
+.dv.on { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+.dv ha-icon { --mdc-icon-size: 20px; flex: none; color: var(--secondary-text-color); } .dv.on ha-icon { color: var(--primary-color); }
+.dv span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.dv small { font-size: 10.5px; color: var(--secondary-text-color); }
+.dv.off { opacity: .55; } .dv.off small { color: #ff9a5c; font-weight: 600; }
+.slp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 4px 2px; } .slp span { font-size: 12px; opacity: .7; margin-right: 2px; } .slp button { border: 1px solid var(--divider-color); border-radius: 999px; background: transparent; color: var(--primary-text-color); font-size: 12.5px; padding: 5px 11px; cursor: pointer; } .slp button.x { border-color: var(--error-color, #e5576f); color: var(--error-color, #e5576f); } .npg { display: block; } .ib.on { outline: 2px solid var(--primary-text-color); outline-offset: 2px; }
+.npw { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; } .npw .np { margin-bottom: 0; }
+.np { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 16px; background: var(--secondary-background-color); margin-bottom: 12px; }
+.cv { width: 64px; height: 64px; border-radius: 14px; flex: none; background: var(--divider-color) center/cover no-repeat; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 18px; overflow: hidden; }
+.ti { flex: 1; min-width: 0; } .ti b { display: block; font-size: 15px; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ti span { display: block; font-size: 13px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.ti small { display: block; font-size: 11px; color: var(--secondary-text-color); margin-top: 3px; opacity: .85; }
+.ct { display: flex; gap: 6px; } .ib { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--primary-color); color: var(--text-primary-color, #fff); display: grid; place-items: center; }
+.ib.s { background: transparent; color: var(--primary-text-color); border: 1px solid var(--divider-color); } .ib ha-icon { --mdc-icon-size: 24px; } .ib[disabled] { opacity: .4; cursor: default; }
+.vol { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; } .vol ha-icon { --mdc-icon-size: 22px; color: var(--secondary-text-color); cursor: pointer; } .vol input { flex: 1; accent-color: var(--primary-color); } .vol span { width: 36px; text-align: right; font-size: 12px; color: var(--secondary-text-color); }
+.srch { display: flex; margin-bottom: 8px; } .srch input { flex: 1; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); border-radius: 12px; padding: 9px 12px; font: inherit; outline: none; } .srch input:focus { border-color: var(--primary-color); }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.tl { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: 14px; border: 1px solid var(--divider-color); background: transparent; color: var(--primary-text-color); min-width: 0; }
+.tl.on { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); box-shadow: 0 0 0 1px var(--primary-color) inset; }
+.tl .lg { width: 52px; height: 52px; border-radius: 12px; background: #888 center/cover no-repeat; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; overflow: hidden; }
+.tl .nm { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tl .fv { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: 0; background: transparent; color: var(--secondary-text-color); display: grid; place-items: center; border-radius: 50%; } .tl .fv.on { color: #e5576f; } .tl .fv ha-icon { --mdc-icon-size: 17px; }
+.eq { position: absolute; top: 8px; left: 8px; display: flex; gap: 2px; align-items: flex-end; height: 12px; } .eq i { width: 3px; background: var(--primary-color); border-radius: 1px; animation: eq 1s ease-in-out infinite; } .eq i:nth-child(2) { animation-delay: .25s; } .eq i:nth-child(3) { animation-delay: .5s; }
+@keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } } @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 8px; } }
+.more { display: block; margin: 10px auto 0; } .empty { padding: 18px; text-align: center; color: var(--secondary-text-color); font-size: 13px; grid-column: 1 / -1; }
+.msg { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--warning-color, #e0a420) 22%, transparent); font-size: 13px; color: var(--primary-text-color); }
+`;
+
+class RadioPlCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({mode: 'open'});
+    this._tab = LS.get('radio_pl_tab', 'all'); this._q = ''; this._lim = 60; this._devOpen = false;
+    this._fav = new Set(LS.get('radio_pl_fav', [])); this._sel = null; this._np = {}; this._npAt = 0;
+  }
+  setConfig(c) { this._cfg = Object.assign({title: 'Radio'}, c || {}); if (!this._built) this._build(); }
+  getCardSize() { return 8; }
+  static getStubConfig() { return {title: 'Radio'}; }
+  connectedCallback() { this._timer = setInterval(() => this._tick(), 20000); }
+  disconnectedCallback() { clearInterval(this._timer); }
+
+  set hass(h) {
+    this._hass = h;
+    if (!this._built) return;
+    if (!this._loaded) this._load();
+    this._refreshState();
+  }
+
+  _build() {
+    this._built = true; this._slpIv = setInterval(() => { if (this.isConnected && this._hass && this._stations && this._ctl) this._renderNp(); }, 30000);   // odswiezanie czasu do wylaczenia
+    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
+      <div class="hd"><h2></h2><button class="pill" id="dbtn"></button></div>
+      <div class="msg" id="msg" hidden></div>
+      <div class="devs" id="devs" hidden></div>
+      <div class="npw" id="np"></div>
+      <div class="vol" id="vol"><ha-icon id="mute" icon="mdi:volume-high"></ha-icon><input id="vr" type="range" min="0" max="100" step="1"><span id="vv"></span></div>
+      <div class="srch"><input id="q" type="search" placeholder="Szukaj stacji…" autocomplete="off"></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="grid" id="grid"><div class="empty">Wczytuję stacje…</div></div>
+    </ha-card>`;
+    const $ = (id) => this.shadowRoot.getElementById(id);
+    this.shadowRoot.querySelector('h2').textContent = this._cfg.title;
+    $('dbtn').onclick = () => { this._devOpen = !this._devOpen; this._renderDevs(); };
+    $('q').oninput = (e) => { this._q = e.target.value.trim().toLowerCase(); this._lim = 60; this._renderGrid(); };
+    $('vr').oninput = (e) => { const val = +e.target.value; this._volAt = Date.now(); $('vv').textContent = val + '%'; clearTimeout(this._vt); this._vt = setTimeout(() => this._setVol(val / 100), 150); };   // wartosc czytana od razu: po zakonczeniu zdarzenia e.target wskazuje host karty (NaN -> blad "expected float")
+    $('mute').onclick = () => this._call('media_player', 'volume_mute', {entity_id: this._ctl(), is_volume_muted: !this._muted()});
+    $('grid').onclick = (e) => this._gridClick(e);
+    $('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { this._tab = b.dataset.tab; LS.set('radio_pl_tab', this._tab); this._lim = 60; this._renderTabs(); this._renderGrid(); } };
+    $('np').onclick = (e) => this._npClick(e);
+  }
+
+  async _load() {
+    this._loaded = true;
+    try {
+      const r = await this._hass.callWS({type: 'radio_pl/stations'});
+      this._stations = r.stations; this._groups = r.groups; this._byKey = {};
+      r.stations.forEach((s) => { [s.mp3, s.aac].forEach((u) => { const k = u && urlKey(u); if (k) this._byKey[k] = s; }); });
+      this._defTargets = r.targets || [];
+      const saved = LS.get('radio_pl_sel', null);
+      this._sel = Array.isArray(saved) ? saved : this._defTargets.slice();
+      if (!['all', 'fav'].includes(this._tab) && !this._groups.some((g) => g.name === this._tab)) this._tab = 'all';
+      this._renderTabs(); this._renderGrid(); this._renderDevs(); this._refreshState(true);
+    } catch (e) {
+      this._loaded = false;
+      this.shadowRoot.getElementById('grid').innerHTML = `<div class="empty">Nie udało się wczytać stacji. Sprawdź, czy integracja „Radio RMF ON i ZET” jest dodana.</div>`;
+    }
+  }
+
+  // ------------------------------------------------------------------ dane
+  _players() {
+    const st = this._hass.states, only = this._cfg.players;
+    return Object.keys(st).filter((e) => e.startsWith('media_player.') && (only ? only.includes(e) : ((st[e].attributes.supported_features || 0) & SUPPORT_PLAY_MEDIA)))
+      .sort((a, b) => (st[a].attributes.friendly_name || a).localeCompare(st[b].attributes.friendly_name || b, 'pl'));
+  }
+  _targets() { return (this._sel || []).filter((e) => this._hass.states[e]); }
+  _muted() { const t = this._ctl()[0]; return !!(t && this._hass.states[t].attributes.is_volume_muted); }
+  // odtwarzacze, na ktorych integracja uruchomila stacje (czujnik radio_pl_now_playing): dziala tez dla urzadzen, ktore podmieniaja adres strumienia (np. ESPHome)
+  _sensorPlayers() { const s = this._hass.states['sensor.radio_pl_now_playing']; return (s && s.attributes && s.attributes.players) || {}; }
+  _stationOf(eid) {
+    const a = (this._hass.states[eid] || {}).attributes || {}; if (!this._byKey) return null;
+    if (a.media_content_id) { const k = urlKey(a.media_content_id); if (this._byKey[k]) return this._byKey[k]; }
+    const sp = this._sensorPlayers()[eid]; return sp ? (this._stations || []).find((x) => x.id === sp.station) || null : null;
+  }
+  // wszystkie odtwarzacze grajace stacje radiowa (wybrane w karcie lub uruchomione gdzie indziej)
+  _playing() {
+    const st = this._hass.states, ids = new Set([...this._targets(), ...Object.keys(this._sensorPlayers())]); const out = [];
+    const sp = this._sensorPlayers();
+    // odtwarzacze, które nie zgłaszają stanu „playing” (Android TV, Companion App), uznajemy za grające, dopóki są włączone, a sensor mówi, że mają stację
+    ids.forEach((e) => { const s = st[e]; if (s && (['playing', 'paused', 'buffering'].includes(s.state) || (sp[e] && sp[e].confirmed === false && !['off', 'unavailable', 'unknown', 'standby'].includes(s.state))) && this._stationOf(e)) out.push(e); }); return out;
+  }
+  // grajace odtwarzacze pogrupowane wg stacji: osobny blok „teraz gra” dla kazdej stacji
+  _npGroups() {
+    const m = new Map();
+    this._playing().forEach((e) => { const st = this._stationOf(e); if (!st) return; if (!m.has(st.id)) m.set(st.id, {st, eids: [], state: this._hass.states[e].state}); const g = m.get(st.id); g.eids.push(e); if (this._hass.states[e].state === 'playing') g.state = 'playing'; });
+    return [...m.values()];
+  }
+  // pierwszy grajacy odtwarzacz radiowy
+  // grajace odtwarzacze pogrupowane wg stacji: osobny blok „teraz gra” dla kazdej stacji
+  _npGroups() {
+    const m = new Map();
+    this._playing().forEach((e) => { const st = this._stationOf(e); if (!st) return; if (!m.has(st.id)) m.set(st.id, {st, eids: [], state: this._hass.states[e].state}); const g = m.get(st.id); g.eids.push(e); if (this._hass.states[e].state === 'playing') g.state = 'playing'; });
+    return [...m.values()];
+  }
+  _active() { const l = this._playing(); if (!l.length) return null; const e = l[0]; return {eid: e, st: this._stationOf(e), state: this._hass.states[e].state}; }
+  // urzadzenia, na ktorych dzialaja przyciski: te, na ktorych gra radio; gdy nic nie gra - wybrane w karcie
+  _ctl() { const p = this._playing(); return p.length ? p : this._targets(); }
+  _call(d, s, data) { return this._hass.callService(d, s, data); }
+  _toast(t) { const m = this.shadowRoot.getElementById('msg'); m.textContent = t; m.hidden = false; clearTimeout(this._mt); this._mt = setTimeout(() => { m.hidden = true; }, 4000); }
+  _setVol(v) { const t = this._ctl(); if (t.length) this._call('media_player', 'volume_set', {entity_id: t, volume_level: v}); }
+
+  // ------------------------------------------------------------------ akcje
+  _gridClick(e) {
+    const fv = e.target.closest('[data-fav]');
+    if (fv) { const id = fv.dataset.fav; if (this._fav.has(id)) this._fav.delete(id); else this._fav.add(id); LS.set('radio_pl_fav', [...this._fav]); this._renderTabs(); this._renderGrid(); return; }
+    if (e.target.closest('#more')) { this._lim += 60; this._renderGrid(); return; }
+    const tl = e.target.closest('[data-st]'); if (!tl) return;
+    const t = this._targets();
+    if (!t.length) { this._devOpen = true; this._renderDevs(); this._toast('Najpierw wybierz urządzenia, na których ma grać radio.'); return; }
+    this._call('radio_pl', 'play', {station: tl.dataset.st, entity_id: t});
+    this._npAtS = {}; setTimeout(() => this._tick(), 2500);
+  }
+  _npClick(e) {
+    const sb = e.target.closest('[data-sl]'); if (sb) { const bk = sb.closest('[data-sid]'), gg = bk ? this._npGroups().find((x) => x.st.id === bk.dataset.sid) : null; if (gg) { this._call('radio_pl', 'sleep', {minutes: +sb.dataset.sl, entity_id: gg.eids}); this._slpMenu = null; this._toast(+sb.dataset.sl ? 'Radio wyłączy się za ' + sb.dataset.sl + ' min' : 'Minutnik wyłączony'); setTimeout(() => this._renderNp(), 300); } return; }
+    const b = e.target.closest('[data-act]'); if (!b) return; const blk = b.closest('[data-sid]'), g = blk ? this._npGroups().find((x) => x.st.id === blk.dataset.sid) : null; if (!g) return;
+    if (b.dataset.act === 'sleep') { this._slpMenu = this._slpMenu === g.st.id ? null : g.st.id; this._renderNp(); return; }
+    if (b.dataset.act === 'pp') this._call('media_player', 'media_play_pause', {entity_id: g.eids});
+    if (b.dataset.act === 'stop') this._call('radio_pl', 'stop', {entity_id: g.eids});
+  }
+  _toggleDev(eid) {
+    const s = new Set(this._sel || []); if (s.has(eid)) s.delete(eid); else s.add(eid);
+    this._sel = [...s]; LS.set('radio_pl_sel', this._sel); this._renderDevs(); this._refreshState(true);
+    this._hass.callWS({type: 'radio_pl/set_targets', targets: this._sel}).catch(() => {});   // domyślne dla wszystkich ekranów (tylko administrator)
+  }
+
+  // ------------------------------------------------------------------ widok
+  _renderDevs() {
+    const box = this.shadowRoot.getElementById('devs'), btn = this.shadowRoot.getElementById('dbtn'); if (!this._hass) return;
+    const st = this._hass.states, sel = new Set(this._sel || []);
+    btn.textContent = `${sel.size ? sel.size + ' ' + (sel.size === 1 ? 'urządzenie' : 'urządzenia') : 'Wybierz urządzenia'} ▾`; btn.classList.toggle('act', this._devOpen);
+    box.hidden = !this._devOpen; if (!this._devOpen) return;
+    const ps = this._players().sort((a, b) => (st[a].state === 'unavailable') - (st[b].state === 'unavailable'));   // niedostepne urzadzenia zostaja na liscie (na koncu) z opisem offline
+    const nm = (e) => st[e].attributes.friendly_name || e, cnt = {}; ps.forEach((e) => { cnt[nm(e)] = (cnt[nm(e)] || 0) + 1; });
+    box.innerHTML = (ps.length ? ps.map((e) => { const s = st[e], on = sel.has(e), dis = s.state === 'unavailable'; const icon = (s.attributes.icon) || (s.attributes.device_class === 'tv' ? 'mdi:television' : s.attributes.device_class === 'speaker' ? 'mdi:speaker' : 'mdi:cast-audio');
+      return `<button class="dv${on ? ' on' : ''}${dis ? ' off' : ''}" data-dev="${esc(e)}"><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(nm(e))}<br><small>${on ? '✓ wybrane · ' : ''}${esc(({playing: 'gra', paused: 'pauza', idle: 'bezczynny', off: 'wyłączony', unavailable: '⚠ offline', standby: 'czuwanie', buffering: 'buforowanie'})[s.state] || s.state)}${cnt[nm(e)] > 1 ? ' · ' + esc(e.replace('media_player.', '')) : ''}</small></span></button>`; }).join('')
+      : '<div class="empty">Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.</div>')
+;
+    box.querySelectorAll('[data-dev]').forEach((b) => { b.onclick = () => this._toggleDev(b.dataset.dev); });
+  }
+  _renderTabs() {
+    if (!this._groups) return; const tabs = [['all', 'Wszystkie']]; if (this._fav.size) tabs.push(['fav', '♥ Ulubione']);
+    this._groups.forEach((g) => tabs.push([g.name, g.name]));
+    this.shadowRoot.getElementById('tabs').innerHTML = tabs.map(([k, n]) => `<button class="pill${this._tab === k ? ' act' : ''}" data-tab="${esc(k)}">${esc(n)}</button>`).join('');
+  }
+  _list() {
+    let l = this._stations || [];
+    if (this._tab === 'fav') l = l.filter((s) => this._fav.has(s.id)); else if (this._tab !== 'all') l = l.filter((s) => s.groups.includes(this._tab));
+    if (this._q) l = l.filter((s) => s.name.toLowerCase().includes(this._q) || s.groups.some((g) => g.toLowerCase().includes(this._q)));
+    return l;
+  }
+  _logo(s) { return s.logo ? `background-image:url('${esc(s.logo)}')` : `background:${esc(s.color || '#666')}`; }
+  _renderGrid() {
+    const g = this.shadowRoot.getElementById('grid'); if (!this._stations) return; const l = this._list(), act = this._active(), shown = l.slice(0, this._lim);
+    g.innerHTML = shown.length ? shown.map((s) => `<div class="tl${act && act.st.id === s.id ? ' on' : ''}" data-st="${esc(s.id)}" role="button" tabindex="0">${act && act.st.id === s.id && act.state === 'playing' ? '<div class="eq"><i></i><i></i><i></i></div>' : ''}<button class="fv${this._fav.has(s.id) ? ' on' : ''}" data-fav="${esc(s.id)}" aria-label="Ulubiona"><ha-icon icon="${this._fav.has(s.id) ? 'mdi:heart' : 'mdi:heart-outline'}"></ha-icon></button><div class="lg" style="${this._logo(s)}">${s.logo ? '' : esc(initials(s.name))}</div><div class="nm">${esc(s.name)}</div></div>`).join('')
+      + (l.length > shown.length ? `<button class="pill more" id="more" style="grid-column:1/-1">Pokaż więcej (${l.length - shown.length})</button>` : '') : `<div class="empty">${this._tab === 'fav' ? 'Dotknij serca przy stacji, aby dodać ją do ulubionych.' : 'Brak stacji dla tego wyszukiwania.'}</div>`;
+  }
+  _refreshState(force) {
+    if (!this._hass || !this._stations) return;
+    const act = this._active(), key = JSON.stringify([this._npGroups().map((g) => [g.st.id, g.state, g.eids]), ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {}, this._ctl().map((e) => this._hass.states[e].state + (this._hass.states[e].attributes.volume_level ?? ''))]);
+    if (key !== this._lastKey || force) { this._lastKey = key; this._renderNp(act); this._renderGrid(); this._renderVol(); if (this._devOpen) this._renderDevs(); this._tick(); }
+  }
+  _renderVol() {
+    const t = this._ctl(), vr = this.shadowRoot.getElementById('vr'), vv = this.shadowRoot.getElementById('vv'), mu = this.shadowRoot.getElementById('mute');
+    const lv = t.map((e) => this._hass.states[e].attributes.volume_level).filter((x) => typeof x === 'number'); const v = lv.length ? Math.round(lv.reduce((a, b) => a + b, 0) / lv.length * 100) : 0;
+    if (this.shadowRoot.activeElement !== vr && Date.now() - (this._volAt || 0) > 3000) { vr.value = v; vv.textContent = v + '%'; }   // po ruchu suwaka urzadzenie (np. ESPHome) potrzebuje chwili na potwierdzenie - nie cofamy suwaka vr.disabled = !t.length;
+    const vw = this.shadowRoot.getElementById('vol'); if (vw) vw.hidden = t.length > 0 && !lv.length;   // urządzenia bez głośności (dekoder przez HDMI-CEC) - bez suwaka
+    mu.setAttribute('icon', this._muted() ? 'mdi:volume-off' : v < 35 ? 'mdi:volume-low' : 'mdi:volume-high');
+  }
+  _renderNp() {
+    const np = this.shadowRoot.getElementById('np'), gs = this._npGroups();
+    if (!gs.length) { const names = this._ctl().map((e) => this._hass.states[e].attributes.friendly_name || e); np.innerHTML = `<div class="np"><div class="cv" style="background:var(--divider-color)"><ha-icon icon="mdi:radio"></ha-icon></div><div class="ti"><b>Nic nie gra</b><span>${names.length ? 'Wybierz stację poniżej' : 'Wybierz urządzenia i stację'}</span><small>${esc(names.join(', '))}</small></div></div>`; return; }
+    const slAll = ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {};
+    np.innerHTML = gs.map((g) => {
+      const info = this._np[g.st.id] || {}, cover = info.cover || g.st.logo, track = info.title ? (info.artist ? info.artist + ' – ' + info.title : info.title) : (info.gap ? 'Wiadomości lub reklamy' : '');
+      const names = g.eids.map((e) => this._hass.states[e].attributes.friendly_name || e), n = g.eids.length;
+      const ends = g.eids.map((e) => Date.parse(slAll[e])).filter((x) => x > 0), left = ends.length ? Math.max(1, Math.ceil((Math.min(...ends) - Date.now()) / 60000)) : 0;
+      const lt = left ? ' · wyłączy się za ' + (left >= 60 ? Math.floor(left / 60) + ' g ' + (left % 60 ? left % 60 + ' min' : '') : left + ' min') : '';
+      const menu = this._slpMenu === g.st.id ? `<div class="slp"><span>Wyłącz radio za:</span>${[15, 30, 45, 60, 90, 120].map((m) => `<button data-sl="${m}">${m < 60 ? m + ' min' : m / 60 + ' g'}</button>`).join('')}${left ? '<button data-sl="0" class="x">Anuluj minutnik</button>' : ''}</div>` : '';
+      return `<div class="npg" data-sid="${esc(g.st.id)}"><div class="np"><div class="cv" style="${cover ? `background-image:url('${esc(cover)}')` : `background:${esc(g.st.color)}`}">${cover ? '' : esc(initials(g.st.name))}</div>
+      <div class="ti"><b>${esc(g.st.name)}</b><span>${esc(track || (g.state === 'paused' ? 'Pauza' : 'Na żywo'))}</span><small>${esc(names.join(', '))}${n > 1 ? ' · ' + n + ' urządzenia naraz' : ''}${esc(lt)}</small></div>
+      <div class="ct"><button class="ib${left ? ' on' : ''}" data-act="sleep" aria-label="Wyłącz po czasie" title="Wyłącz po czasie"><ha-icon icon="mdi:power-sleep"></ha-icon></button><button class="ib" data-act="pp" aria-label="Pauza / wznów"><ha-icon icon="${(g.state === 'playing' || g.state === 'on') ? 'mdi:pause' : 'mdi:play'}"></ha-icon></button><button class="ib s" data-act="stop" aria-label="Zatrzymaj"><ha-icon icon="mdi:stop"></ha-icon></button></div></div>${menu}</div>`;
+    }).join('');
+  }
+  async _tick() {
+    if (!this._hass || !this._stations) return; const gs = this._npGroups(); if (!gs.length) return; this._npAtS = this._npAtS || {}; let ch = false;
+    for (const g of gs) {
+      if (Date.now() - (this._npAtS[g.st.id] || 0) < 15000) continue; this._npAtS[g.st.id] = Date.now();
+      try { const r = await this._hass.callWS({type: 'radio_pl/now_playing', station: g.st.id}); const old = JSON.stringify(this._np[g.st.id]); this._np[g.st.id] = r; if (old !== JSON.stringify(r)) ch = true; } catch (e) { /* ignore */ }
+    }
+    if (ch) this._renderNp();
+  }
+}
+if (!customElements.get('radio-pl-card')) customElements.define('radio-pl-card', RadioPlCard);
+window.customCards = window.customCards || [];
+if (!window.customCards.some((c) => c.type === 'radio-pl-card')) window.customCards.push({type: 'radio-pl-card', name: 'Radio RMF ON i ZET', description: 'Stacje RMF ON i Eurozet na dowolnych odtwarzaczach Home Assistanta', preview: false});
+
+console.info(`%c RADIO-PL-CARD %c ${RPL_VER} `, 'background:#e4002b;color:#fff;border-radius:3px 0 0 3px', 'background:#333;color:#fff;border-radius:0 3px 3px 0');

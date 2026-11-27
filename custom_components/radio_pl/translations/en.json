@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RMF ON and Radio ZET",
+        "description": "Pick the devices that should play stations by default. You can change this later in the card.",
+        "data": {
+          "targets": "Default devices",
+          "format": "Stream format",
+          "content_type": "Content type sent to the player"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "RMF ON and Radio ZET",
+        "data": {
+          "targets": "Default devices",
+          "format": "Stream format",
+          "content_type": "Content type sent to the player"
+        }
+      }
+    }
+  },
+  "selector": {
+    "format": {
+      "options": {
+        "mp3": "MP3 (recommended)",
+        "aac": "AAC (lower data usage)"
+      }
+    },
+    "content_type": {
+      "options": {
+        "music": "music",
+        "audio/mpeg": "audio/mpeg"
+      }
+    }
+  },
+  "services": {
+    "play": {
+      "name": "Play station",
+      "description": "Starts an RMF ON or Eurozet station on the given devices.",
+      "fields": {
+        "station": {
+          "name": "Station",
+          "description": "Station id or name."
+        },
+        "entity_id": {
+          "name": "Devices",
+          "description": "Players to use. Omitted: the defaults from the options."
+        },
+        "volume_level": {
+          "name": "Volume",
+          "description": "Optionally set volume first (0-1)."
+        }
+      }
+    },
+    "stop": {
+      "name": "Stop",
+      "description": "Stops playback on the given devices.",
+      "fields": {
+        "entity_id": {
+          "name": "Devices",
+          "description": "Omitted: defaults."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Refresh stations",
+      "description": "Re-downloads the RMF ON station list."
+    }
+  }
+}

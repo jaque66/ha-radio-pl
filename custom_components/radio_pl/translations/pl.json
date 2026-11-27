@@ -1,0 +1,81 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radio RMF ON i ZET",
+        "description": "Wybierz urządzenia, na których mają domyślnie grać stacje. Wszystko można zmienić później w karcie.",
+        "data": {
+          "targets": "Domyślne urządzenia",
+          "format": "Format strumienia",
+          "content_type": "Typ treści dla odtwarzacza"
+        },
+        "data_description": {
+          "content_type": "„music” pasuje do większości odtwarzaczy. Jeśli któryś nie gra, spróbuj „audio/mpeg”."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Integracja jest już skonfigurowana."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Radio RMF ON i ZET",
+        "data": {
+          "targets": "Domyślne urządzenia",
+          "format": "Format strumienia",
+          "content_type": "Typ treści dla odtwarzacza"
+        }
+      }
+    }
+  },
+  "selector": {
+    "format": {
+      "options": {
+        "mp3": "MP3 (zalecany)",
+        "aac": "AAC (mniejsze zużycie danych)"
+      }
+    },
+    "content_type": {
+      "options": {
+        "music": "music",
+        "audio/mpeg": "audio/mpeg"
+      }
+    }
+  },
+  "services": {
+    "play": {
+      "name": "Odtwórz stację",
+      "description": "Uruchamia stację RMF ON lub Eurozet na wskazanych urządzeniach.",
+      "fields": {
+        "station": {
+          "name": "Stacja",
+          "description": "Identyfikator albo nazwa stacji, np. „RMF FM” lub „Radio ZET”."
+        },
+        "entity_id": {
+          "name": "Urządzenia",
+          "description": "Odtwarzacze, na których ma grać. Pominięte: domyślne z opcji integracji."
+        },
+        "volume_level": {
+          "name": "Głośność",
+          "description": "Opcjonalnie ustawia głośność przed startem (0–1)."
+        }
+      }
+    },
+    "stop": {
+      "name": "Zatrzymaj",
+      "description": "Zatrzymuje odtwarzanie na wskazanych urządzeniach.",
+      "fields": {
+        "entity_id": {
+          "name": "Urządzenia",
+          "description": "Pominięte: domyślne z opcji integracji."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Odśwież listę stacji",
+      "description": "Pobiera ponownie listę stacji RMF ON."
+    }
+  }
+}

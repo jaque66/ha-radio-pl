@@ -1,0 +1,14 @@
+{
+  "domain": "radio_pl",
+  "name": "Radio RMF ON i ZET",
+  "codeowners": ["@jaque66"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "media_source", "media_player"],
+  "documentation": "https://github.com/jaque66/ha-radio-pl",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/jaque66/ha-radio-pl/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.1.0"
+}

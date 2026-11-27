@@ -1,0 +1,45 @@
+play:
+  fields:
+    station:
+      required: true
+      example: "RMF FM"
+      selector:
+        text:
+    entity_id:
+      required: false
+      selector:
+        entity:
+          domain: media_player
+          multiple: true
+    volume_level:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.01
+stop:
+  fields:
+    entity_id:
+      required: false
+      selector:
+        entity:
+          domain: media_player
+          multiple: true
+refresh:
+sleep:
+  fields:
+    minutes:
+      required: true
+      example: 30
+      selector:
+        number:
+          min: 0
+          max: 720
+          unit_of_measurement: min
+    entity_id:
+      required: false
+      selector:
+        entity:
+          domain: media_player
+          multiple: true
