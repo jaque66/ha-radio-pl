@@ -1,5 +1,7 @@
 # Radio RMF ON i ZET – Home Assistant
 
+![status](https://img.shields.io/badge/status-stable-brightgreen) ![HACS](https://img.shields.io/badge/HACS-custom-41BDF5) ![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjaque66%2Fha-radio-pl%2Fmain%2Fcustom_components%2Fradio_pl%2Fmanifest.json&query=%24.version&label=version&color=0078b8)
+
 **PL** – Integracja Home Assistanta z internetowymi stacjami **RMF ON** (lista pobierana z rmfon.pl) i **Eurozet** (Radio ZET, Chilli ZET i kanały tematyczne). Zawiera **własną kartę Lovelace** `custom:radio-pl-card` – nie trzeba jej instalować osobno ani dodawać zasobu: integracja ładuje ją sama.
 
 **EN** – Home Assistant integration for the **RMF ON** (station list from rmfon.pl) and **Eurozet** internet radio stations (Radio ZET, Chilli ZET and themed channels). It ships its **own Lovelace card** `custom:radio-pl-card` – no separate install or Lovelace resource is needed: the integration loads it automatically.
