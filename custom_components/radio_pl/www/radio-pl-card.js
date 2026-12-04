@@ -118,7 +118,7 @@ class RadioPlCard extends HTMLElement {
     return Object.keys(st).filter((e) => e.startsWith('media_player.') && (only ? only.includes(e) : ((st[e].attributes.supported_features || 0) & SUPPORT_PLAY_MEDIA)))
       .sort((a, b) => (st[a].attributes.friendly_name || a).localeCompare(st[b].attributes.friendly_name || b, 'pl'));
   }
-  _targets() { return (this._sel || []).filter((e) => this._hass.states[e]); }
+  _targets() { const vis = new Set(this._players()); return (this._sel || []).filter((e) => this._hass.states[e] && vis.has(e)); }   // tylko urzadzenia z listy tej karty (zapamietany wybor moze zawierac odtwarzacze spoza niej)
   _muted() { const t = this._ctl()[0]; return !!(t && this._hass.states[t].attributes.is_volume_muted); }
   // odtwarzacze, na ktorych integracja uruchomila stacje (czujnik radio_pl_now_playing): dziala tez dla urzadzen, ktore podmieniaja adres strumienia (np. ESPHome)
   _sensorPlayers() { const s = this._hass.states['sensor.radio_pl_now_playing']; return (s && s.attributes && s.attributes.players) || {}; }
@@ -173,7 +173,7 @@ class RadioPlCard extends HTMLElement {
     if (b.dataset.act === 'stop') this._call('radio_pl', 'stop', {entity_id: g.eids});
   }
   _toggleDev(eid) {
-    const s = new Set(this._sel || []); if (s.has(eid)) s.delete(eid); else s.add(eid);
+    const s = new Set(this._targets()); if (s.has(eid)) s.delete(eid); else s.add(eid);   // przy zmianie wyboru odrzucamy niewidoczne odtwarzacze
     this._sel = [...s]; LS.set('radio_pl_sel', this._sel); this._renderDevs(); this._refreshState(true);
     this._hass.callWS({type: 'radio_pl/set_targets', targets: this._sel}).catch(() => {});   // domyślne dla wszystkich ekranów (tylko administrator)
   }
@@ -181,7 +181,7 @@ class RadioPlCard extends HTMLElement {
   // ------------------------------------------------------------------ widok
   _renderDevs() {
     const box = this.shadowRoot.getElementById('devs'), btn = this.shadowRoot.getElementById('dbtn'); if (!this._hass) return;
-    const st = this._hass.states, sel = new Set(this._sel || []);
+    const st = this._hass.states, sel = new Set(this._targets());
     btn.textContent = `${sel.size ? sel.size + ' ' + (sel.size === 1 ? 'urządzenie' : 'urządzenia') : 'Wybierz urządzenia'} ▾`; btn.classList.toggle('act', this._devOpen);
     box.hidden = !this._devOpen; if (!this._devOpen) return;
     const ps = this._players().sort((a, b) => (st[a].state === 'unavailable') - (st[b].state === 'unavailable'));   // niedostepne urzadzenia zostaja na liscie (na koncu) z opisem offline
