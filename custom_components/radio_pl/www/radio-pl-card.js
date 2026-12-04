@@ -114,10 +114,13 @@ class RadioPlCard extends HTMLElement {
 
   // ------------------------------------------------------------------ dane
   _players() {
-    const st = this._hass.states, only = this._cfg.players;
-    return Object.keys(st).filter((e) => e.startsWith('media_player.') && (only ? only.includes(e) : ((st[e].attributes.supported_features || 0) & SUPPORT_PLAY_MEDIA)))
+    const st = this._hass.states, only = this._cfg.players, me = this._selfEnt();
+    const L = Object.keys(st).filter((e) => e !== me && e.startsWith('media_player.') && (only ? only.includes(e) : ((st[e].attributes.supported_features || 0) & SUPPORT_PLAY_MEDIA)))
       .sort((a, b) => (st[a].attributes.friendly_name || a).localeCompare(st[b].attributes.friendly_name || b, 'pl'));
+    return me ? [me].concat(L) : L;
   }
+  // odtwarzacz Browser Mod tej przegladarki: dziala niezaleznie od adresu (lokalnie i z zewnatrz maja rozne identyfikatory, wiec zawsze bierzemy biezacy)
+  _selfEnt() { const bm = window.browser_mod, id = bm && bm.browserID, e = id ? 'media_player.' + String(id).toLowerCase().replace(/[^a-z0-9_]/g, '_') : ''; return e && this._hass && this._hass.states[e] ? e : ''; }
   _targets() { const vis = new Set(this._players()); return (this._sel || []).filter((e) => this._hass.states[e] && vis.has(e)); }   // tylko urzadzenia z listy tej karty (zapamietany wybor moze zawierac odtwarzacze spoza niej)
   _muted() { const t = this._ctl()[0]; return !!(t && this._hass.states[t].attributes.is_volume_muted); }
   // odtwarzacze, na ktorych integracja uruchomila stacje (czujnik radio_pl_now_playing): dziala tez dla urzadzen, ktore podmieniaja adres strumienia (np. ESPHome)
@@ -184,9 +187,9 @@ class RadioPlCard extends HTMLElement {
     const st = this._hass.states, sel = new Set(this._targets());
     btn.textContent = `${sel.size ? sel.size + ' ' + (sel.size === 1 ? 'urządzenie' : 'urządzenia') : 'Wybierz urządzenia'} ▾`; btn.classList.toggle('act', this._devOpen);
     box.hidden = !this._devOpen; if (!this._devOpen) return;
-    const ps = this._players().sort((a, b) => (st[a].state === 'unavailable') - (st[b].state === 'unavailable'));   // niedostepne urzadzenia zostaja na liscie (na koncu) z opisem offline
-    const nm = (e) => st[e].attributes.friendly_name || e, cnt = {}; ps.forEach((e) => { cnt[nm(e)] = (cnt[nm(e)] || 0) + 1; });
-    box.innerHTML = (ps.length ? ps.map((e) => { const s = st[e], on = sel.has(e), dis = s.state === 'unavailable'; const icon = (s.attributes.icon) || (s.attributes.device_class === 'tv' ? 'mdi:television' : s.attributes.device_class === 'speaker' ? 'mdi:speaker' : 'mdi:cast-audio');
+    const ps = this._players().sort((a, b) => (b === this._selfEnt()) - (a === this._selfEnt()) || (st[a].state === 'unavailable') - (st[b].state === 'unavailable'));   // niedostepne urzadzenia zostaja na liscie (na koncu) z opisem offline
+    const me = this._selfEnt(), nm = (e) => e === me ? 'To urządzenie (ta przeglądarka)' : (st[e].attributes.friendly_name || e), cnt = {}; ps.forEach((e) => { cnt[nm(e)] = (cnt[nm(e)] || 0) + 1; });
+    box.innerHTML = (ps.length ? ps.map((e) => { const s = st[e], on = sel.has(e), dis = s.state === 'unavailable'; const icon = e === me ? 'mdi:cellphone-sound' : (s.attributes.icon) || (s.attributes.device_class === 'tv' ? 'mdi:television' : s.attributes.device_class === 'speaker' ? 'mdi:speaker' : 'mdi:cast-audio');
       return `<button class="dv${on ? ' on' : ''}${dis ? ' off' : ''}" data-dev="${esc(e)}"><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(nm(e))}<br><small>${on ? '✓ wybrane · ' : ''}${esc(({playing: 'gra', paused: 'pauza', idle: 'bezczynny', off: 'wyłączony', unavailable: '⚠ offline', standby: 'czuwanie', buffering: 'buforowanie'})[s.state] || s.state)}${cnt[nm(e)] > 1 ? ' · ' + esc(e.replace('media_player.', '')) : ''}</small></span></button>`; }).join('')
       : '<div class="empty">Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.</div>')
 ;
