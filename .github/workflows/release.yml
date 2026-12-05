@@ -1,0 +1,30 @@
+name: Release
+# Wydanie na GitHubie dla kazdej nowej wersji integracji (version w custom_components/*/manifest.json):
+# opis z odpowiedniej sekcji CHANGELOG.md + paczka zip z integracja (licznik pobran).
+# Wersje beta (np. 0.3.0b1) sa oznaczane jako „pre-release”.
+on:
+  push:
+    branches: [main]
+    paths: ['custom_components/*/manifest.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MF=$(ls custom_components/*/manifest.json | head -1); DOM=$(basename "$(dirname "$MF")")
+          VER=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['version'])" "$MF")
+          if gh release view "v$VER" >/dev/null 2>&1; then echo "Wydanie v$VER juz istnieje"; exit 0; fi
+          awk -v v="$VER" '/^## /{p = (index($0, "## " v " ") == 1 || $0 == "## " v)} p' CHANGELOG.md | tail -n +2 > notes.md
+          [ -s notes.md ] || echo "$DOM $VER" > notes.md
+          printf '\n---\nHACS → ⋮ → Custom repositories → `https://github.com/%s` (Integration)\n' "$GITHUB_REPOSITORY" >> notes.md
+          git archive --format=zip -o "$DOM-$VER.zip" HEAD "custom_components/$DOM"
+          PRE=""; echo "$VER" | grep -Eq '(a|b|rc)[0-9]*$' && PRE="--prerelease"
+          NAME=$(python3 -c "import json;print(json.load(open('hacs.json'))['name'])" 2>/dev/null || echo "$DOM")
+          gh release create "v$VER" "$DOM-$VER.zip" --title "$NAME $VER" --notes-file notes.md $PRE
