@@ -286,7 +286,7 @@ async def _restore_state(hass: HomeAssistant) -> None:
             data["active"][eid] = sid
             if eid in (saved.get("confirmed") or []):
                 data["confirmed"].add(eid)
-            data["unsubs"][eid] = async_track_state_change_event(hass, [eid], lambda ev, e=eid: _on_player_change(hass, e, ev))
+            data["unsubs"][eid] = async_track_state_change_event(hass, [eid], callback(lambda ev, e=eid: _on_player_change(hass, e, ev)))
     data["tv"] = {k: v for k, v in (saved.get("tv") or {}).items() if v in by_id and TV_BROWSER.get(k, ("",))[0] in data["active"]}
 
     for eid, end in (saved.get("sleep") or {}).items():   # minutnik wylaczenia przetrwa restart; jesli juz minal, radio zostanie zatrzymane
@@ -369,7 +369,7 @@ def _mark_active(hass: HomeAssistant, eids: list[str], station_id: str) -> None:
         else:
             conf.discard(eid)   # urządzenie (np. Companion App) może grać, choć jego encja nie zgłasza stanu „playing”
         if eid not in data["unsubs"]:
-            data["unsubs"][eid] = async_track_state_change_event(hass, [eid], lambda ev, e=eid: _on_player_change(hass, e, ev))
+            data["unsubs"][eid] = async_track_state_change_event(hass, [eid], callback(lambda ev, e=eid: _on_player_change(hass, e, ev)))
     _save_state(hass)
     async_dispatcher_send(hass, SIGNAL_ACTIVE)
 

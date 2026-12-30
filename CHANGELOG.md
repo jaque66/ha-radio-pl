@@ -10,6 +10,7 @@
 - Karta: grupa i kategoria wybierane z list rozwijanych, z liczbą stacji przy każdej pozycji.
 - Odtwarzacz: przyciski poprzedniej i następnej stacji z aktualnie wybranej listy.
 - Wybór urządzeń jest na dole odtwarzacza jako lista rozwijana (można zaznaczyć kilka).
+- Poprawka: zmiana stanu odtwarzacza nie powoduje już błędu „thread safety” w logach.
 - Wymaga restartu Home Assistanta.
 
 **EN**
@@ -20,6 +21,7 @@
 - Card: group and category are picked from dropdown lists that show the number of stations for each entry.
 - Player: previous and next station buttons that follow the currently selected list.
 - Device choice moved to the bottom of the player as a dropdown list (several devices can be selected).
+- Fix: player state changes no longer cause a thread-safety error in the log.
 - Requires a Home Assistant restart.
 
 ## 1.1.2 – 2026-12-04
