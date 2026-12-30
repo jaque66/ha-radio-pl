@@ -3,10 +3,12 @@
 ## W przygotowaniu / Unreleased
 
 **PL**
-- Karta: na szerokim ekranie (tablet, komputer) stacje są po lewej, a odtwarzacz z dużą okładką po prawej. Na telefonie bez zmian.
+- Karta: na szerokim ekranie (tablet, komputer) stacje są po lewej, a odtwarzacz z dużą okładką po prawej. Na telefonie odtwarzacz jest nad stacjami.
+- Karta: stacje jako lista (logo, nazwa, grupy) zamiast kafelków.
 
 **EN**
-- Card: on wide screens (tablet, desktop) stations are on the left and the player with a large cover is on the right. No change on phones.
+- Card: on wide screens (tablet, desktop) stations are on the left and the player with a large cover is on the right. On phones the player stays above the stations.
+- Card: stations shown as a list (logo, name, groups) instead of tiles.
 
 ## 1.1.2 – 2026-12-04
 
