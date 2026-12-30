@@ -1,5 +1,13 @@
 # Changelog / Historia zmian
 
+## W przygotowaniu / Unreleased
+
+**PL**
+- Karta: na szerokim ekranie (tablet, komputer) stacje są po lewej, a odtwarzacz z dużą okładką po prawej. Na telefonie bez zmian.
+
+**EN**
+- Card: on wide screens (tablet, desktop) stations are on the left and the player with a large cover is on the right. No change on phones.
+
 ## 1.1.2 – 2026-12-04
 
 **PL**

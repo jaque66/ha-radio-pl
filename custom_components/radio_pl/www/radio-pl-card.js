@@ -2,7 +2,7 @@
  * Wybór stacji RMF ON i Eurozet, wybór jednego lub wielu odtwarzaczy HA naraz,
  * co gra (tytuł z RMF ON / ICY), sterowanie (pauza, stop, głośność, wyciszenie).
  */
-const RPL_VER = '1.2.2';
+const RPL_VER = '1.3.0';
 const SUPPORT_PLAY_MEDIA = 512;
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -50,6 +50,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } } @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 8px; } }
 .more { display: block; margin: 10px auto 0; } .empty { padding: 18px; text-align: center; color: var(--secondary-text-color); font-size: 13px; grid-column: 1 / -1; }
 .msg { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--warning-color, #e0a420) 22%, transparent); font-size: 13px; color: var(--primary-text-color); }
+/* szeroka karta (tablet, komputer): stacje po lewej, odtwarzacz po prawej; waska (telefon): odtwarzacz nad stacjami */
+:host { container-type: inline-size; } .hd h2:empty { min-height: 1px; }
+@container (min-width: 760px) {
+  ha-card { overflow: visible; padding: 16px; } .wr { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 34%, 420px); gap: 18px; align-items: start; }
+  .lf { grid-column: 1; grid-row: 1; min-width: 0; } .rt { grid-column: 2; grid-row: 1; min-width: 0; align-self: stretch; } .rs { position: sticky; top: 0; }
+  .devs { grid-template-columns: minmax(0, 1fr); max-height: 300px; overflow-y: auto; } .vol { margin: 0 4px; } .slp { justify-content: center; }
+  .npg:only-child .np, .npw > .np:only-child { flex-direction: column; text-align: center; padding: 22px 18px; gap: 16px; } .npg:only-child .cv, .npw > .np:only-child .cv { width: min(220px, 70%); height: auto; aspect-ratio: 1; border-radius: 22px; font-size: 44px; }
+  .npw > .np:only-child .cv { width: 120px; } .npw > .np:only-child .cv ha-icon { --mdc-icon-size: 56px; } .npg:only-child .ti, .npw > .np:only-child .ti { flex: none; width: 100%; } .npg:only-child .ti b, .npw > .np:only-child .ti b { font-size: 20px; } .npg:only-child .ti span, .npw > .np:only-child .ti span { font-size: 15px; white-space: normal; } .npg:only-child .ti small, .npw > .np:only-child .ti small { font-size: 12.5px; }
+  .npg:only-child .ct { gap: 14px; } .npg:only-child .ib { width: 54px; height: 54px; }
+  .npg:not(:only-child) .np { flex-wrap: wrap; } .npg:not(:only-child) .ct { width: 100%; justify-content: center; }
+}
 `;
 
 class RadioPlCard extends HTMLElement {
@@ -75,14 +86,14 @@ class RadioPlCard extends HTMLElement {
   _build() {
     this._built = true; this._slpIv = setInterval(() => { if (this.isConnected && this._hass && this._stations && this._ctl) this._renderNp(); }, 30000);   // odswiezanie czasu do wylaczenia
     this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
-      <div class="hd"><h2></h2><button class="pill" id="dbtn"></button></div>
+      <div class="wr"><div class="rt"><div class="rs"><div class="hd"><h2></h2><button class="pill" id="dbtn"></button></div>
       <div class="msg" id="msg" hidden></div>
       <div class="devs" id="devs" hidden></div>
       <div class="npw" id="np"></div>
-      <div class="vol" id="vol"><ha-icon id="mute" icon="mdi:volume-high"></ha-icon><input id="vr" type="range" min="0" max="100" step="1"><span id="vv"></span></div>
-      <div class="srch"><input id="q" type="search" placeholder="Szukaj stacji…" autocomplete="off"></div>
+      <div class="vol" id="vol"><ha-icon id="mute" icon="mdi:volume-high"></ha-icon><input id="vr" type="range" min="0" max="100" step="1"><span id="vv"></span></div></div></div>
+      <div class="lf">      <div class="srch"><input id="q" type="search" placeholder="Szukaj stacji…" autocomplete="off"></div>
       <div class="tabs" id="tabs"></div>
-      <div class="grid" id="grid"><div class="empty">Wczytuję stacje…</div></div>
+      <div class="grid" id="grid"><div class="empty">Wczytuję stacje…</div></div></div></div>
     </ha-card>`;
     const $ = (id) => this.shadowRoot.getElementById(id);
     this.shadowRoot.querySelector('h2').textContent = this._cfg.title;
@@ -226,7 +237,7 @@ class RadioPlCard extends HTMLElement {
   }
   _renderNp() {
     const np = this.shadowRoot.getElementById('np'), gs = this._npGroups();
-    if (!gs.length) { const names = this._ctl().map((e) => this._hass.states[e].attributes.friendly_name || e); np.innerHTML = `<div class="np"><div class="cv" style="background:var(--divider-color)"><ha-icon icon="mdi:radio"></ha-icon></div><div class="ti"><b>Nic nie gra</b><span>${names.length ? 'Wybierz stację poniżej' : 'Wybierz urządzenia i stację'}</span><small>${esc(names.join(', '))}</small></div></div>`; return; }
+    if (!gs.length) { const names = this._ctl().map((e) => this._hass.states[e].attributes.friendly_name || e); np.innerHTML = `<div class="np"><div class="cv" style="background:var(--divider-color)"><ha-icon icon="mdi:radio"></ha-icon></div><div class="ti"><b>Nic nie gra</b><span>${names.length ? 'Wybierz stację z listy' : 'Wybierz urządzenia i stację'}</span><small>${esc(names.join(', '))}</small></div></div>`; return; }
     const slAll = ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {};
     np.innerHTML = gs.map((g) => {
       const info = this._np[g.st.id] || {}, cover = info.cover || g.st.logo, track = info.title ? (info.artist ? info.artist + ' – ' + info.title : info.title) : (info.gap ? 'Wiadomości lub reklamy' : '');
