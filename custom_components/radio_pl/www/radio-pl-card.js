@@ -2,7 +2,7 @@
  * Wybór stacji RMF ON i Eurozet, wybór jednego lub wielu odtwarzaczy HA naraz,
  * co gra (tytuł z RMF ON / ICY), sterowanie (pauza, stop, głośność, wyciszenie).
  */
-const RPL_VER = '1.5.0';
+const RPL_VER = '1.5.1';
 const SUPPORT_PLAY_MEDIA = 512;
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -41,7 +41,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .srch { display: flex; margin-bottom: 8px; } .srch input { flex: 1; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); border-radius: 12px; padding: 9px 12px; font: inherit; outline: none; } .srch input:focus { border-color: var(--primary-color); }
 /* listy rozwijane (grupa, kategoria, urzadzenia) */
 .sels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; } .sels.one { grid-template-columns: minmax(0, 1fr); }
-.dd { position: relative; min-width: 0; } .dd.open { z-index: 20; }
+.rs { margin-bottom: 14px; } .dd { position: relative; min-width: 0; } .dd.open { z-index: 20; }
 .ddb { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 6px 12px; border-radius: 16px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); text-align: left; }
 .ddb ha-icon { --mdc-icon-size: 20px; flex: none; color: var(--secondary-text-color); } .ddb .ch { transition: transform .16s ease-out; } .dd.open .ddb { border-color: var(--primary-color); } .dd.open .ch { transform: rotate(180deg); }
 .ddb > span { flex: 1; min-width: 0; } .ddb small { display: block; font-size: 11px; color: var(--secondary-text-color); } .ddb b { display: block; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :host { container-type: inline-size; } .hd h2:empty { min-height: 1px; }
 @container (min-width: 760px) {
   ha-card { overflow: visible; padding: 16px; } .wr { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 34%, 420px); gap: 18px; align-items: start; }
-  .lf { grid-column: 1; grid-row: 1; min-width: 0; } .rt { grid-column: 2; grid-row: 1; min-width: 0; align-self: stretch; } .rs { position: sticky; top: 0; z-index: 2; }
+  .lf { grid-column: 1; grid-row: 1; min-width: 0; } .rt { grid-column: 2; grid-row: 1; min-width: 0; align-self: stretch; } .rs { position: sticky; top: 0; z-index: 2; margin-bottom: 0; }
   .vol { margin: 0 4px 12px; } .slp { justify-content: center; }
   .npg:only-child .np, .npw > .np:only-child { flex-direction: column; text-align: center; padding: 22px 18px; gap: 16px; } .npg:only-child .cv, .npw > .np:only-child .cv { width: min(220px, 70%); height: auto; aspect-ratio: 1; border-radius: 22px; font-size: 44px; }
   .npw > .np:only-child .cv { width: 120px; } .npw > .np:only-child .cv ha-icon { --mdc-icon-size: 56px; } .npg:only-child .ti, .npw > .np:only-child .ti { flex: none; width: 100%; } .npg:only-child .ti b, .npw > .np:only-child .ti b { font-size: 20px; } .npg:only-child .ti span, .npw > .np:only-child .ti span { font-size: 15px; white-space: normal; } .npg:only-child .ti small, .npw > .np:only-child .ti small { font-size: 12.5px; }
