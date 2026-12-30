@@ -1,6 +1,8 @@
 # Changelog / Historia zmian
 
-## W przygotowaniu / Unreleased
+## 1.2.0 – 2026-12-30
+
+**Restart Home Assistanta:** potrzebny po aktualizacji. / **Home Assistant restart:** required after the update.
 
 **PL**
 - Karta: na szerokim ekranie (tablet, komputer) stacje są po lewej, a odtwarzacz z dużą okładką po prawej. Na telefonie odtwarzacz jest nad stacjami.
@@ -11,7 +13,6 @@
 - Odtwarzacz: przyciski poprzedniej i następnej stacji z aktualnie wybranej listy.
 - Wybór urządzeń jest na dole odtwarzacza jako lista rozwijana (można zaznaczyć kilka).
 - Poprawka: zmiana stanu odtwarzacza nie powoduje już błędu „thread safety” w logach.
-- Wymaga restartu Home Assistanta.
 
 **EN**
 - Card: on wide screens (tablet, desktop) stations are on the left and the player with a large cover is on the right. On phones the player stays above the stations.
@@ -22,7 +23,6 @@
 - Player: previous and next station buttons that follow the currently selected list.
 - Device choice moved to the bottom of the player as a dropdown list (several devices can be selected).
 - Fix: player state changes no longer cause a thread-safety error in the log.
-- Requires a Home Assistant restart.
 
 ## 1.1.2 – 2026-12-04
 
