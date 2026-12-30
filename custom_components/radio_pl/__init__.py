@@ -468,6 +468,8 @@ async def async_play(hass: HomeAssistant, station_key: str, targets: list[str] |
                 "extra": {"title": st["name"], "thumb": st.get("logo") or ""},
             }
             reg = er.async_get(hass).async_get(eid)
+            if reg is not None and reg.platform == "browser_mod" and st.get("hls") and url.startswith("http://"):
+                data["media_content_id"] = st["hls"]   # strona po https nie odtworzy strumienia bez szyfrowania
             if reg is not None and reg.platform == "cast":
                 # Cast: prawdziwy typ audio + metadane utworu (okładka stacji), inaczej odbiornik pokazuje czarny ekran jak dla wideo
                 data["media_content_type"] = mime
@@ -534,7 +536,7 @@ async def async_stop(hass: HomeAssistant, targets: list[str] | None) -> None:
 def ws_stations(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     data = _coordinator(hass).data or {}
     entry = _entry(hass)
-    keep = ("id", "name", "provider", "groups", "logo", "color", "mp3", "aac")
+    keep = ("id", "name", "provider", "net", "groups", "logo", "color", "mp3", "aac", "hls")
     connection.send_result(
         msg["id"],
         {

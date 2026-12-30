@@ -47,9 +47,33 @@ class RadioMediaSource(MediaSource):
                 thumbnail=s.get("logo"),
             )
 
-        if ident.startswith("g:"):
-            group = ident[2:]
-            kids = [station_item(s) for s in data["stations"] if group in s["groups"]]
+        def folder(fid: str, title: str) -> BrowseMediaSource:
+            return BrowseMediaSource(
+                domain=DOMAIN,
+                identifier=fid,
+                media_class=MediaClass.DIRECTORY,
+                media_content_type="",
+                title=title,
+                can_play=False,
+                can_expand=True,
+            )
+
+        if ident.startswith("n:") and "|" not in ident:   # siec: jej kategorie
+            net = ident[2:]
+            return BrowseMediaSource(
+                domain=DOMAIN,
+                identifier=ident,
+                media_class=MediaClass.DIRECTORY,
+                media_content_type="",
+                title=net,
+                can_play=False,
+                can_expand=True,
+                children=[folder(f"n:{net}|{g['name']}", g["name"]) for g in data["groups"] if g["provider"] == net],
+                children_media_class=MediaClass.DIRECTORY,
+            )
+        if ident.startswith("n:"):
+            net, _, group = ident[2:].partition("|")
+            kids = [station_item(s) for s in data["stations"] if s["net"] == net and group in s["groups"]]
             return BrowseMediaSource(
                 domain=DOMAIN,
                 identifier=ident,
@@ -61,18 +85,7 @@ class RadioMediaSource(MediaSource):
                 children=kids,
                 children_media_class=MediaClass.MUSIC,
             )
-        kids = [
-            BrowseMediaSource(
-                domain=DOMAIN,
-                identifier=f"g:{g['name']}",
-                media_class=MediaClass.DIRECTORY,
-                media_content_type="",
-                title=f"{g['provider']} · {g['name']}",
-                can_play=False,
-                can_expand=True,
-            )
-            for g in data["groups"]
-        ]
+        kids = [folder(f"n:{net}", net) for net in dict.fromkeys(g["provider"] for g in data["groups"])]
         return BrowseMediaSource(
             domain=DOMAIN,
             identifier=None,

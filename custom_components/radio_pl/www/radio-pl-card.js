@@ -2,7 +2,7 @@
  * Wybór stacji RMF ON i Eurozet, wybór jednego lub wielu odtwarzaczy HA naraz,
  * co gra (tytuł z RMF ON / ICY), sterowanie (pauza, stop, głośność, wyciszenie).
  */
-const RPL_VER = '1.3.0';
+const RPL_VER = '1.4.0';
 const SUPPORT_PLAY_MEDIA = 512;
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -10,7 +10,8 @@ const LS = {
 };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // klucz porównawczy adresu strumienia: ostatni element ścieżki (serwery CDN zmieniają host przy przekierowaniu)
-const urlKey = (u) => { try { const p = new URL(u).pathname.split('/').filter(Boolean); return (p[p.length - 1] || '').toLowerCase(); } catch (e) { return ''; } };
+// klucz strumienia: ostatni czlon adresu, a gdy jest ogolny (stream, live, ;.mp3...) caly adres z serwerem
+const urlKey = (u) => { try { const x = new URL(u), p = x.pathname.split('/').filter(Boolean), k = (p[p.length - 1] || '').toLowerCase(); return /^(;.*|stream|live|mp3|aac|mp3_128|(radio|live|listen|stream)\.(mp3|aac)|.*\.m3u8)?$/.test(k) ? (x.host + x.pathname).toLowerCase() : k; } catch (e) { return ''; } };
 const initials = (n) => { const w = String(n).replace(/RMF|ZET|Radio/gi, (m) => m).split(/\s+/).filter(Boolean); return (w[0] === 'Radio' && w[1] ? w[1] : w[0] || '').slice(0, 3).toUpperCase(); };
 
 const CSS = `
@@ -40,6 +41,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .vol { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; } .vol ha-icon { --mdc-icon-size: 22px; color: var(--secondary-text-color); cursor: pointer; } .vol input { flex: 1; accent-color: var(--primary-color); } .vol span { width: 36px; text-align: right; font-size: 12px; color: var(--secondary-text-color); }
 .srch { display: flex; margin-bottom: 8px; } .srch input { flex: 1; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); border-radius: 12px; padding: 9px 12px; font: inherit; outline: none; } .srch input:focus { border-color: var(--primary-color); }
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+.tabs[hidden] { display: none; } .tabs.cats { padding-left: 2px; } .tabs.cats .pill { font-size: 13px; padding: 5px 11px; min-height: 32px; }
+@container (min-width: 760px) { .tabs { flex-wrap: wrap; overflow: visible; } }
+.sec { display: flex; align-items: baseline; gap: 8px; margin: 10px 2px 2px; font-size: 14px; font-weight: 700; color: var(--primary-text-color); } .sec small { font-size: 12px; font-weight: 500; color: var(--secondary-text-color); } .sec:first-child { margin-top: 0; }
 .grid { display: flex; flex-direction: column; gap: 6px; }
 .tl { position: relative; display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 14px; cursor: pointer; border: 1px solid var(--divider-color); background: transparent; color: var(--primary-text-color); min-width: 0; }
 .tl.on { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); box-shadow: 0 0 0 1px var(--primary-color) inset; }
@@ -67,7 +71,7 @@ class RadioPlCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode: 'open'});
-    this._tab = LS.get('radio_pl_tab', 'all'); this._q = ''; this._lim = 60; this._devOpen = false;
+    this._tab = LS.get('radio_pl_tab', 'all'); this._cat = LS.get('radio_pl_cat', ''); this._q = ''; this._lim = 60; this._devOpen = false;
     this._fav = new Set(LS.get('radio_pl_fav', [])); this._sel = null; this._np = {}; this._npAt = 0;
   }
   setConfig(c) { this._cfg = Object.assign({title: 'Radio'}, c || {}); if (!this._built) this._build(); }
@@ -93,6 +97,7 @@ class RadioPlCard extends HTMLElement {
       <div class="vol" id="vol"><ha-icon id="mute" icon="mdi:volume-high"></ha-icon><input id="vr" type="range" min="0" max="100" step="1"><span id="vv"></span></div></div></div>
       <div class="lf">      <div class="srch"><input id="q" type="search" placeholder="Szukaj stacji…" autocomplete="off"></div>
       <div class="tabs" id="tabs"></div>
+      <div class="tabs cats" id="cats" hidden></div>
       <div class="grid" id="grid"><div class="empty">Wczytuję stacje…</div></div></div></div>
     </ha-card>`;
     const $ = (id) => this.shadowRoot.getElementById(id);
@@ -102,7 +107,8 @@ class RadioPlCard extends HTMLElement {
     $('vr').oninput = (e) => { const val = +e.target.value; this._volAt = Date.now(); $('vv').textContent = val + '%'; clearTimeout(this._vt); this._vt = setTimeout(() => this._setVol(val / 100), 150); };   // wartosc czytana od razu: po zakonczeniu zdarzenia e.target wskazuje host karty (NaN -> blad "expected float")
     $('mute').onclick = () => this._call('media_player', 'volume_mute', {entity_id: this._ctl(), is_volume_muted: !this._muted()});
     $('grid').onclick = (e) => this._gridClick(e);
-    $('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { this._tab = b.dataset.tab; LS.set('radio_pl_tab', this._tab); this._lim = 60; this._renderTabs(); this._renderGrid(); } };
+    $('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { this._tab = b.dataset.tab; this._cat = ''; LS.set('radio_pl_tab', this._tab); LS.set('radio_pl_cat', ''); this._lim = 60; this._renderTabs(); this._renderGrid(); } };
+    $('cats').onclick = (e) => { const b = e.target.closest('[data-cat]'); if (b) { this._cat = b.dataset.cat; LS.set('radio_pl_cat', this._cat); this._lim = 60; this._renderTabs(); this._renderGrid(); } };
     $('np').onclick = (e) => this._npClick(e);
   }
 
@@ -111,11 +117,12 @@ class RadioPlCard extends HTMLElement {
     try {
       const r = await this._hass.callWS({type: 'radio_pl/stations'});
       this._stations = r.stations; this._groups = r.groups; this._byKey = {};
-      r.stations.forEach((s) => { [s.mp3, s.aac].forEach((u) => { const k = u && urlKey(u); if (k) this._byKey[k] = s; }); });
+      r.stations.forEach((s) => { [s.mp3, s.aac, s.hls].forEach((u) => { const k = u && urlKey(u); if (k) this._byKey[k] = s; }); });
       this._defTargets = r.targets || [];
       const saved = LS.get('radio_pl_sel', null);
       this._sel = Array.isArray(saved) ? saved : this._defTargets.slice();
-      if (!['all', 'fav'].includes(this._tab) && !this._groups.some((g) => g.name === this._tab)) this._tab = 'all';
+      if (!['all', 'fav'].includes(this._tab) && !this._nets().includes(this._tab)) this._tab = 'all';
+      if (this._cat && !this._cats(this._tab).includes(this._cat)) this._cat = '';
       this._renderTabs(); this._renderGrid(); this._renderDevs(); this._refreshState(true);
     } catch (e) {
       this._loaded = false;
@@ -208,19 +215,28 @@ class RadioPlCard extends HTMLElement {
   }
   _renderTabs() {
     if (!this._groups) return; const tabs = [['all', 'Wszystkie']]; if (this._fav.size) tabs.push(['fav', '♥ Ulubione']);
-    this._groups.forEach((g) => tabs.push([g.name, g.name]));
+    this._nets().forEach((n) => tabs.push([n, n]));
     this.shadowRoot.getElementById('tabs').innerHTML = tabs.map(([k, n]) => `<button class="pill${this._tab === k ? ' act' : ''}" data-tab="${esc(k)}">${esc(n)}</button>`).join('');
+    const c = this.shadowRoot.getElementById('cats'), cs = this._cats(this._tab); c.hidden = cs.length < 2;
+    c.innerHTML = c.hidden ? '' : [['', 'Cała grupa']].concat(cs.map((x) => [x, x])).map(([k, n]) => `<button class="pill${this._cat === k ? ' act' : ''}" data-cat="${esc(k)}">${esc(n)}</button>`).join('');
   }
+  // grupa nadawcow (RMF, Grupa ZET...) i jej kategorie
+  _net(s) { return s.net || s.provider; }
+  _nets() { return [...new Set((this._groups || []).map((g) => g.provider))]; }
+  _cats(net) { return (this._groups || []).filter((g) => g.provider === net).map((g) => g.name); }
+  // naglowek nad stacja: w calej grupie kategoria (kazda stacja raz, pod pierwsza pasujaca), na liscie wszystkich grupa
+  _sec(s) { if (this._tab === 'fav' || this._cat) return ''; return this._tab === 'all' ? this._net(s) : (this._cats(this._tab).find((c) => s.groups.includes(c)) || 'Pozostałe'); }
   _list() {
     let l = this._stations || [];
-    if (this._tab === 'fav') l = l.filter((s) => this._fav.has(s.id)); else if (this._tab !== 'all') l = l.filter((s) => s.groups.includes(this._tab));
-    if (this._q) l = l.filter((s) => s.name.toLowerCase().includes(this._q) || s.groups.some((g) => g.toLowerCase().includes(this._q)));
+    if (this._tab === 'fav') l = l.filter((s) => this._fav.has(s.id)); else if (this._tab !== 'all') l = l.filter((s) => this._net(s) === this._tab && (!this._cat || s.groups.includes(this._cat)));
+    if (this._q) l = l.filter((s) => s.name.toLowerCase().includes(this._q) || s.groups.some((g) => g.toLowerCase().includes(this._q)) || this._net(s).toLowerCase().includes(this._q));
+    if (this._tab !== 'fav' && !this._cat) { const o = this._tab === 'all' ? this._nets() : this._cats(this._tab), ix = (s) => { const i = o.indexOf(this._sec(s)); return i < 0 ? 999 : i; }; l = l.map((s, i) => [ix(s), i, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]); }
     return l;
   }
   _logo(s) { return s.logo ? `background-image:url('${esc(s.logo)}')` : `background:${esc(s.color || '#666')}`; }
   _renderGrid() {
-    const g = this.shadowRoot.getElementById('grid'); if (!this._stations) return; const l = this._list(), act = this._active(), shown = l.slice(0, this._lim);
-    g.innerHTML = shown.length ? shown.map((s) => { const on = act && act.st.id === s.id, fv = this._fav.has(s.id), gr = (s.groups || []).slice(0, 3).join(' · '); return `<div class="tl${on ? ' on' : ''}" data-st="${esc(s.id)}" role="button" tabindex="0"><div class="lg" style="${this._logo(s)}">${s.logo ? '' : esc(initials(s.name))}</div><div class="nm"><b>${esc(s.name)}</b>${gr ? `<small>${esc(gr)}</small>` : ''}</div>${on && act.state === 'playing' ? '<div class="eq"><i></i><i></i><i></i></div>' : ''}<button class="fv${fv ? ' on' : ''}" data-fav="${esc(s.id)}" aria-label="Ulubiona"><ha-icon icon="${fv ? 'mdi:heart' : 'mdi:heart-outline'}"></ha-icon></button></div>`; }).join('')
+    const g = this.shadowRoot.getElementById('grid'); if (!this._stations) return; const l = this._list(), act = this._active(), shown = l.slice(0, this._lim), cnt = {}; let sec = ''; l.forEach((s) => { const k = this._sec(s); cnt[k] = (cnt[k] || 0) + 1; });
+    g.innerHTML = shown.length ? shown.map((s) => { const on = act && act.st.id === s.id, fv = this._fav.has(s.id), gr = (this._tab === 'all' || this._tab === 'fav' ? [this._net(s)] : []).concat(s.groups || []).slice(0, 3).join(' · '), k = this._sec(s), h = k && k !== sec ? `<div class="sec">${esc(k)}<small>${cnt[k]}</small></div>` : ''; sec = k; return `${h}<div class="tl${on ? ' on' : ''}" data-st="${esc(s.id)}" role="button" tabindex="0"><div class="lg" style="${this._logo(s)}">${s.logo ? '' : esc(initials(s.name))}</div><div class="nm"><b>${esc(s.name)}</b>${gr ? `<small>${esc(gr)}</small>` : ''}</div>${on && act.state === 'playing' ? '<div class="eq"><i></i><i></i><i></i></div>' : ''}<button class="fv${fv ? ' on' : ''}" data-fav="${esc(s.id)}" aria-label="Ulubiona"><ha-icon icon="${fv ? 'mdi:heart' : 'mdi:heart-outline'}"></ha-icon></button></div>`; }).join('')
       + (l.length > shown.length ? `<button class="pill more" id="more" style="grid-column:1/-1">Pokaż więcej (${l.length - shown.length})</button>` : '') : `<div class="empty">${this._tab === 'fav' ? 'Dotknij serca przy stacji, aby dodać ją do ulubionych.' : 'Brak stacji dla tego wyszukiwania.'}</div>`;
   }
   _refreshState(force) {

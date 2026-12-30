@@ -5,10 +5,16 @@
 **PL**
 - Karta: na szerokim ekranie (tablet, komputer) stacje są po lewej, a odtwarzacz z dużą okładką po prawej. Na telefonie odtwarzacz jest nad stacjami.
 - Karta: stacje jako lista (logo, nazwa, grupy) zamiast kafelków.
+- Stacje uporządkowane w grupach nadawców (RMF, Grupa ZET, Eska i VOX, Złote Przeboje i TOK FM, Polskie Radio, Internetowe, Disco i dance, Lokalne, Świat), a w każdej grupie kategorie. Ten sam podział jest w przeglądarce mediów.
+- Ponad 100 nowych stacji, m.in. Polskie Radio (ogólnopolskie i regionalne), TOK FM, Radio Pogoda, Radio Nowy Świat, Eska w miastach, stacje lokalne, studenckie i zagraniczne.
+- Wymaga restartu Home Assistanta.
 
 **EN**
 - Card: on wide screens (tablet, desktop) stations are on the left and the player with a large cover is on the right. On phones the player stays above the stations.
 - Card: stations shown as a list (logo, name, groups) instead of tiles.
+- Stations are organised by broadcaster group (RMF, ZET, Eska and VOX, Złote Przeboje and TOK FM, Polish Radio, Internet, Disco and dance, Local, World) with categories inside each group. The media browser uses the same layout.
+- Over 100 new stations, including Polish Radio (national and regional), TOK FM, Radio Pogoda, Radio Nowy Świat, Eska city stations, and local, student and international stations.
+- Requires a Home Assistant restart.
 
 ## 1.1.2 – 2026-12-04
 
