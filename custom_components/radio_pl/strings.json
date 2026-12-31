@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "RMF ON and Radio ZET",
+        "title": "Radio Aurora",
         "description": "Pick the devices that should play stations by default. You can change this later in the card.",
         "data": {
           "targets": "Default devices",
@@ -18,7 +18,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "RMF ON and Radio ZET",
+        "title": "Radio Aurora",
         "data": {
           "targets": "Default devices",
           "format": "Stream format",

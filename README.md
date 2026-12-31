@@ -1,4 +1,4 @@
-# Radio RMF ON i ZET – Home Assistant
+# Radio Aurora – Home Assistant
 
 ![status](https://img.shields.io/badge/status-stable-brightgreen) ![Marketplace](https://img.shields.io/badge/Marketplace-custom-41BDF5) ![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjaque66%2Fha-radio-pl%2Fmain%2Fcustom_components%2Fradio_pl%2Fmanifest.json&query=%24.version&label=version&color=0078b8)
 
@@ -27,9 +27,9 @@
 - Optional: radio on an Android TV box through the `/radio_pl/tv` page (DashCast) – see below.
 
 ## Instalacja / Installation
-**PL:** Marketplace → *Dodaj z linku* → `https://github.com/jaque66/ha-radio-pl`, typ *Integracja* → zainstaluj → restart HA → *Ustawienia → Urządzenia i usługi → Dodaj integrację → „Radio RMF ON i ZET”*.
+**PL:** Marketplace → *Dodaj z linku* → `https://github.com/jaque66/ha-radio-pl`, typ *Integracja* → zainstaluj → restart HA → *Ustawienia → Urządzenia i usługi → Dodaj integrację → „Radio Aurora”*.
 
-**EN:** Marketplace → add from link → `https://github.com/jaque66/ha-radio-pl`, type *Integration* → install → restart HA → *Settings → Devices & services → Add integration → “Radio RMF ON i ZET”*.
+**EN:** Marketplace → add from link → `https://github.com/jaque66/ha-radio-pl`, type *Integration* → install → restart HA → *Settings → Devices & services → Add integration → “Radio Aurora”*.
 
 Ręcznie / manually: skopiuj / copy `custom_components/radio_pl` → `/config/custom_components/`.
 

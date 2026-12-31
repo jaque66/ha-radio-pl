@@ -1,4 +1,4 @@
-"""Stałe integracji Radio RMF ON i ZET."""
+"""Stałe integracji Radio Aurora."""
 
 DOMAIN = "radio_pl"
 

@@ -1,9 +1,16 @@
-/* Radio RMF ON i ZET - karta Lovelace (integracja radio_pl).
+/* Radio Aurora - karta Lovelace (integracja radio_pl).
  * Wybór stacji RMF ON i Eurozet, wybór jednego lub wielu odtwarzaczy HA naraz,
  * co gra (tytuł z RMF ON / ICY), sterowanie (pauza, stop, głośność, wyciszenie).
  */
-const RPL_VER = '1.6.0';
+const RPL_VER = '1.7.0';
 const SUPPORT_PLAY_MEDIA = 512;
+// jezyk karty: opcja language w konfiguracji, jezyk Aurora One, jezyk uzytkownika HA; polski domyslnie
+const EN = {"Szukaj stacji…": "Search stations…", "Wczytuję stacje…": "Loading stations…", "Nie udało się wczytać stacji. Sprawdź, czy integracja „Radio Aurora” jest dodana.": "Could not load the stations. Check that the “Radio Aurora” integration is added.", "Najpierw wybierz urządzenia, na których ma grać radio.": "First choose the devices to play the radio on.", "Lista stacji jest pusta.": "The station list is empty.", "Nie udało się zmienić stacji.": "Could not change the station.", "Radio wyłączy się za ": "Radio will turn off in ", "Minutnik wyłączony": "Timer off", "To urządzenie": "This device", "Urządzenia": "Devices", "Wybierz urządzenia": "Choose devices", "To urządzenie (ta przeglądarka)": "This device (this browser)", "✓ wybrane · ": "✓ selected · ", "gra": "playing", "pauza": "paused", "bezczynny": "idle", "wyłączony": "off", "włączony": "on", "czuwanie": "standby", "buforowanie": "buffering", "Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.": "No available players that can play stream addresses.", "Wszystkie stacje": "All stations", "Ulubione": "Favourites", "Wszystkie kategorie": "All categories", "Grupa": "Group", "Kategoria": "Category", "Ulubiona": "Favourite", "Pokaż więcej": "Show more", "Dotknij serca przy stacji, aby dodać ją do ulubionych.": "Tap the heart next to a station to add it to favourites.", "Brak stacji dla tego wyszukiwania.": "No stations match this search.", "Nic nie gra": "Nothing is playing", "Wybierz stację z listy": "Choose a station from the list", "Wybierz urządzenia i stację": "Choose devices and a station", "Wiadomości lub reklamy": "News or adverts", " · wyłączy się za ": " · turns off in ", "Wyłącz radio za:": "Turn the radio off in:", "Anuluj minutnik": "Cancel timer", "Przełączam…": "Switching…", "Pauza": "Paused", "Na żywo": "Live", " urządzenia naraz": " devices at once", "Wyłącz po czasie": "Sleep timer", "Poprzednia stacja": "Previous station", "Następna stacja": "Next station", "Pauza / wznów": "Pause / resume", "Zatrzymaj": "Stop"};
+// nazwy grup i kategorii (klucze i zapamietany wybor zostaja po polsku)
+const EN_CAT = {"Grupa ZET": "ZET Group", "Eska i VOX": "Eska and VOX", "Złote Przeboje i TOK FM": "Złote Przeboje and TOK FM", "Polskie Radio": "Polish Radio", "Internetowe": "Internet radio", "Disco i dance": "Disco and dance", "Lokalne": "Local", "Świat": "World", "Główne": "Main", "Polska muzyka": "Polish music", "Dekady": "Decades", "Impreza": "Party", "Odprężenie": "Relax", "Muzyka klasyczna": "Classical music", "Muzyka świata": "World music", "Listy przebojów": "Charts", "Okazja": "Occasions", "RMF MAXX w miastach": "RMF MAXX in cities", "Pozostałe": "Other", "Popularne": "Popular", "Polecane": "Recommended", "W pracy": "At work", "Ogólnopolskie": "Nationwide", "Tematyczne": "Themed", "Regionalne": "Regional", "Informacje i publicystyka": "News and talk", "Jazz i spokojne": "Jazz and chill", "Taneczne": "Dance", "TOK FM i KISS FM": "TOK FM and KISS FM", "Śląsk i Zagłębie": "Silesia", "Disco i italo": "Disco and italo", "Eska w miastach": "Eska in cities", "Informacyjne": "News", "Inne": "Other", "Inne miasta": "Other cities", "Jazz i klasyka": "Jazz and classical", "Klubowe i elektroniczne": "Club and electronic", "Muzyka różna": "Mixed music", "Radio Plus i Planeta": "Radio Plus and Planeta", "Studenckie": "Student"};
+let LNG = 'pl';
+const t_ = (s) => (LNG === 'en' && EN[s] !== undefined ? EN[s] : s), tc = (s) => (LNG === 'en' && EN_CAT[s] !== undefined ? EN_CAT[s] : s);
+const langOf = (c, h) => { const l = String((c && c.language) || document.documentElement.getAttribute('data-ao-lang') || (h && ((h.locale && h.locale.language) || h.language)) || 'pl').toLowerCase(); return l.startsWith('pl') ? 'pl' : 'en'; };
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
@@ -100,8 +107,9 @@ class RadioPlCard extends HTMLElement {
   disconnectedCallback() { clearInterval(this._timer); window.removeEventListener('pointerdown', this._outF, true); window.removeEventListener('keydown', this._outF, true); if (this._open) this._dd(''); }
 
   set hass(h) {
-    this._hass = h;
+    this._hass = h; const lg = langOf(this._cfg, h), ch = lg !== this._lng; if (ch) { this._lng = lg; LNG = lg; }
     if (!this._built) return;
+    if (ch) this._relabel();
     if (!this._loaded) this._load();
     this._refreshState();
   }
@@ -115,9 +123,9 @@ class RadioPlCard extends HTMLElement {
       <div class="npw" id="np"></div>
       <div class="vol" id="vol"><ha-icon id="mute" icon="mdi:volume-high"></ha-icon><input id="vr" type="range" min="0" max="100" step="1"><span id="vv"></span></div>
       ${dd('dev')}</div></div>
-      <div class="lf">      <div class="srch"><input id="q" type="search" placeholder="Szukaj stacji…" autocomplete="off"></div>
+      <div class="lf">      <div class="srch"><input id="q" type="search" placeholder="${t_('Szukaj stacji…')}" autocomplete="off"></div>
       <div class="sels" id="sels">${dd('net')}${dd('cat')}</div>
-      <div class="grid" id="grid"><div class="empty">Wczytuję stacje…</div></div></div></div>
+      <div class="grid" id="grid"><div class="empty">${t_('Wczytuję stacje…')}</div></div></div></div>
     </ha-card>`;
     const $ = (id) => this.shadowRoot.getElementById(id);
     this.shadowRoot.querySelector('h2').textContent = this._cfg.title; this.shadowRoot.querySelector('.hd').hidden = !this._cfg.title;
@@ -127,6 +135,12 @@ class RadioPlCard extends HTMLElement {
     $('mute').onclick = () => this._call('media_player', 'volume_mute', {entity_id: this._ctl(), is_volume_muted: !this._muted()});
     $('grid').onclick = (e) => this._gridClick(e);
     $('np').onclick = (e) => this._npClick(e);
+  }
+
+  // napisy narysowane przed poznaniem jezyka uzytkownika
+  _relabel() {
+    this.shadowRoot.getElementById('q').placeholder = t_('Szukaj stacji…');
+    if (this._stations) { this._renderTabs(); this._renderGrid(); this._renderDevs(); this._renderNp(); } else { const e = this.shadowRoot.querySelector('#grid .empty'); if (e) e.textContent = t_('Wczytuję stacje…'); }
   }
 
   async _load() {
@@ -143,7 +157,7 @@ class RadioPlCard extends HTMLElement {
       this._renderTabs(); this._renderGrid(); this._renderDevs(); this._refreshState(true);
     } catch (e) {
       this._loaded = false;
-      this.shadowRoot.getElementById('grid').innerHTML = `<div class="empty">Nie udało się wczytać stacji. Sprawdź, czy integracja „Radio RMF ON i ZET” jest dodana.</div>`;
+      this.shadowRoot.getElementById('grid').innerHTML = `<div class="empty">${t_('Nie udało się wczytać stacji. Sprawdź, czy integracja „Radio Aurora” jest dodana.')}</div>`;
     }
   }
 
@@ -172,12 +186,6 @@ class RadioPlCard extends HTMLElement {
     // odtwarzacze, które nie zgłaszają stanu „playing” (Android TV, Companion App), uznajemy za grające, dopóki są włączone, a sensor mówi, że mają stację
     ids.forEach((e) => { const s = st[e]; if (s && (['playing', 'paused', 'buffering'].includes(s.state) || (sp[e] && sp[e].confirmed === false && !['off', 'unavailable', 'unknown', 'standby'].includes(s.state))) && this._stationOf(e)) out.push(e); }); return out;
   }
-  // grajace odtwarzacze pogrupowane wg stacji: osobny blok „teraz gra” dla kazdej stacji
-  _npGroups() {
-    const m = new Map();
-    this._playing().forEach((e) => { const st = this._stationOf(e); if (!st) return; if (!m.has(st.id)) m.set(st.id, {st, eids: [], state: this._hass.states[e].state}); const g = m.get(st.id); g.eids.push(e); if (this._hass.states[e].state === 'playing') g.state = 'playing'; });
-    return [...m.values()];
-  }
   // pierwszy grajacy odtwarzacz radiowy
   // grajace odtwarzacze pogrupowane wg stacji: osobny blok „teraz gra” dla kazdej stacji
   _npGroups() {
@@ -199,27 +207,27 @@ class RadioPlCard extends HTMLElement {
     if (e.target.closest('#more')) { this._lim += 60; this._renderGrid(); return; }
     const tl = e.target.closest('[data-st]'); if (!tl) return;
     const t = this._targets();
-    if (!t.length) { this._dd('dev'); this._toast('Najpierw wybierz urządzenia, na których ma grać radio.'); return; }
+    if (!t.length) { this._dd('dev'); this._toast(t_('Najpierw wybierz urządzenia, na których ma grać radio.')); return; }
     this._step = null; clearTimeout(this._stepT);
     this._call('radio_pl', 'play', {station: tl.dataset.st, entity_id: t});
     this._npAtS = {}; setTimeout(() => this._tick(), 2500);
   }
   // poprzednia / nastepna stacja z listy po lewej (wybrana grupa, kategoria, szukanie). Kilka szybkich dotkniec przeskakuje kilka stacji i uruchamia dopiero ostatnia
   _skip(g, d) {
-    const l = this._list(); if (!l.length) { this._toast('Lista stacji jest pusta.'); return; }
+    const l = this._list(); if (!l.length) { this._toast(t_('Lista stacji jest pusta.')); return; }
     const p = this._stepOf(g), i = l.findIndex((s) => s.id === (p || g.st).id), nx = l[i < 0 ? (d > 0 ? 0 : l.length - 1) : (i + d + l.length) % l.length];
     if (l.length === 1 && i === 0) return;
     const w = this._step = {from: g.st.id, st: nx, eids: g.eids.slice(), t: Date.now()}; this._renderNp(); clearTimeout(this._stepT);
     this._stepT = setTimeout(() => {
       this._npAtS = {}; setTimeout(() => this._tick(), 2500); setTimeout(() => { if (this._step === w) { this._step = null; this._renderNp(); } }, 9000);
       if (nx.id === g.st.id) { this._step = null; this._renderNp(); return; }
-      Promise.resolve(this._call('radio_pl', 'play', {station: nx.id, entity_id: w.eids})).catch(() => { if (this._step === w) { this._step = null; this._renderNp(); } this._toast('Nie udało się zmienić stacji.'); });
+      Promise.resolve(this._call('radio_pl', 'play', {station: nx.id, entity_id: w.eids})).catch(() => { if (this._step === w) { this._step = null; this._renderNp(); } this._toast(t_('Nie udało się zmienić stacji.')); });
     }, 700);
   }
   // stacja wybrana strzalka, zanim urzadzenie potwierdzi zmiane
   _stepOf(g) { const w = this._step; return w && w.from === g.st.id && Date.now() - w.t < 10000 ? w.st : null; }
   _npClick(e) {
-    const sb = e.target.closest('[data-sl]'); if (sb) { const bk = sb.closest('[data-sid]'), gg = bk ? this._npGroups().find((x) => x.st.id === bk.dataset.sid) : null; if (gg) { this._call('radio_pl', 'sleep', {minutes: +sb.dataset.sl, entity_id: gg.eids}); this._slpMenu = null; this._toast(+sb.dataset.sl ? 'Radio wyłączy się za ' + sb.dataset.sl + ' min' : 'Minutnik wyłączony'); setTimeout(() => this._renderNp(), 300); } return; }
+    const sb = e.target.closest('[data-sl]'); if (sb) { const bk = sb.closest('[data-sid]'), gg = bk ? this._npGroups().find((x) => x.st.id === bk.dataset.sid) : null; if (gg) { this._call('radio_pl', 'sleep', {minutes: +sb.dataset.sl, entity_id: gg.eids}); this._slpMenu = null; this._toast(+sb.dataset.sl ? t_('Radio wyłączy się za ') + sb.dataset.sl + ' min' : t_('Minutnik wyłączony')); setTimeout(() => this._renderNp(), 300); } return; }
     const b = e.target.closest('[data-act]'); if (!b) return; const blk = b.closest('[data-sid]'), g = blk ? this._npGroups().find((x) => x.st.id === blk.dataset.sid) : null; if (!g) return;
     if (b.dataset.act === 'sleep') { this._slpMenu = this._slpMenu === g.st.id ? null : g.st.id; this._renderNp(); return; }
     if (b.dataset.act === 'prev' || b.dataset.act === 'next') { this._skip(g, b.dataset.act === 'next' ? 1 : -1); return; }
@@ -255,23 +263,23 @@ class RadioPlCard extends HTMLElement {
   _renderDevs() {
     const box = this.shadowRoot.querySelector('#dd-dev .ddm'); if (!this._hass) return;
     const st = this._hass.states, sel = new Set(this._targets());
-    const me0 = this._selfEnt(), nms = [...sel].map((e) => e === me0 ? 'To urządzenie' : (st[e].attributes.friendly_name || e));
-    this._ddBtn('dev', 'mdi:speaker-multiple', 'Urządzenia' + (nms.length > 1 ? ` · ${nms.length}` : ''), nms.length ? nms.join(', ') : 'Wybierz urządzenia');
+    const me0 = this._selfEnt(), nms = [...sel].map((e) => e === me0 ? t_('To urządzenie') : (st[e].attributes.friendly_name || e));
+    this._ddBtn('dev', 'mdi:speaker-multiple', t_('Urządzenia') + (nms.length > 1 ? ` · ${nms.length}` : ''), nms.length ? nms.join(', ') : t_('Wybierz urządzenia'));
     if (this._open !== 'dev') return; const sct = box.scrollTop;
     const ps = this._players().sort((a, b) => (b === this._selfEnt()) - (a === this._selfEnt()) || (st[a].state === 'unavailable') - (st[b].state === 'unavailable'));   // niedostepne urzadzenia zostaja na liscie (na koncu) z opisem offline
-    const me = this._selfEnt(), nm = (e) => e === me ? 'To urządzenie (ta przeglądarka)' : (st[e].attributes.friendly_name || e), cnt = {}; ps.forEach((e) => { cnt[nm(e)] = (cnt[nm(e)] || 0) + 1; });
+    const me = this._selfEnt(), nm = (e) => e === me ? t_('To urządzenie (ta przeglądarka)') : (st[e].attributes.friendly_name || e), cnt = {}; ps.forEach((e) => { cnt[nm(e)] = (cnt[nm(e)] || 0) + 1; });
     box.innerHTML = (ps.length ? ps.map((e) => { const s = st[e], on = sel.has(e), dis = s.state === 'unavailable'; const icon = e === me ? 'mdi:cellphone-sound' : (s.attributes.icon) || (s.attributes.device_class === 'tv' ? 'mdi:television' : s.attributes.device_class === 'speaker' ? 'mdi:speaker' : 'mdi:cast-audio');
-      return `<button class="dv${on ? ' on' : ''}${dis ? ' off' : ''}" data-dev="${esc(e)}"><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(nm(e))}<br><small>${on ? '✓ wybrane · ' : ''}${esc(({playing: 'gra', paused: 'pauza', idle: 'bezczynny', off: 'wyłączony', unavailable: '⚠ offline', standby: 'czuwanie', buffering: 'buforowanie'})[s.state] || s.state)}${cnt[nm(e)] > 1 ? ' · ' + esc(e.replace('media_player.', '')) : ''}</small></span></button>`; }).join('')
-      : '<div class="empty">Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.</div>');
+      return `<button class="dv${on ? ' on' : ''}${dis ? ' off' : ''}" data-dev="${esc(e)}"><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(nm(e))}<br><small>${on ? t_('✓ wybrane · ') : ''}${esc(t_(({playing: 'gra', paused: 'pauza', idle: 'bezczynny', off: 'wyłączony', on: 'włączony', unavailable: '⚠ offline', standby: 'czuwanie', buffering: 'buforowanie'})[s.state] || s.state))}${cnt[nm(e)] > 1 ? ' · ' + esc(e.replace('media_player.', '')) : ''}</small></span></button>`; }).join('')
+      : `<div class="empty">${t_('Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.')}</div>`);
     box.scrollTop = sct;
   }
   _renderTabs() {
     if (!this._groups) return; const S = this._stations || [], R = this.shadowRoot, cs = this._cats(this._tab), one = cs.length < 2;
-    const nets = [['all', 'Wszystkie stacje', S.length], ['fav', 'Ulubione', S.filter((s) => this._fav.has(s.id)).length]].concat(this._nets().map((n) => [n, n, S.filter((s) => this._net(s) === n).length]));
-    const cats = [['', 'Wszystkie kategorie', S.filter((s) => this._net(s) === this._tab).length]].concat(cs.map((c) => [c, c, S.filter((s) => this._net(s) === this._tab && s.groups.includes(c)).length]));
+    const nets = [['all', t_('Wszystkie stacje'), S.length], ['fav', t_('Ulubione'), S.filter((s) => this._fav.has(s.id)).length]].concat(this._nets().map((n) => [n, tc(n), S.filter((s) => this._net(s) === n).length]));
+    const cats = [['', t_('Wszystkie kategorie'), S.filter((s) => this._net(s) === this._tab).length]].concat(cs.map((c) => [c, tc(c), S.filter((s) => this._net(s) === this._tab && s.groups.includes(c)).length]));
     const menu = (k, L, cur) => { R.querySelector(`#dd-${k} .ddm`).innerHTML = L.map(([v, n, c]) => `<button class="oi${v === cur ? ' on' : ''}" data-v="${esc(v)}"><b>${esc(n)}</b><small>${c}</small>${v === cur ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}</button>`).join(''); };
     menu('net', nets, this._tab); menu('cat', cats, this._cat); R.getElementById('dd-cat').hidden = one; R.getElementById('sels').classList.toggle('one', one);
-    this._ddBtn('net', this._tab === 'fav' ? 'mdi:heart' : 'mdi:radio-tower', 'Grupa', (nets.find((x) => x[0] === this._tab) || nets[0])[1]); this._ddBtn('cat', 'mdi:music-box-multiple-outline', 'Kategoria', this._cat || 'Wszystkie kategorie');
+    this._ddBtn('net', this._tab === 'fav' ? 'mdi:heart' : 'mdi:radio-tower', t_('Grupa'), (nets.find((x) => x[0] === this._tab) || nets[0])[1]); this._ddBtn('cat', 'mdi:music-box-multiple-outline', t_('Kategoria'), this._cat ? tc(this._cat) : t_('Wszystkie kategorie'));
   }
   // grupa nadawcow (RMF, Grupa ZET...) i jej kategorie
   _net(s) { return s.net || s.provider; }
@@ -282,15 +290,15 @@ class RadioPlCard extends HTMLElement {
   _list() {
     let l = this._stations || [];
     if (this._tab === 'fav') l = l.filter((s) => this._fav.has(s.id)); else if (this._tab !== 'all') l = l.filter((s) => this._net(s) === this._tab && (!this._cat || s.groups.includes(this._cat)));
-    if (this._q) l = l.filter((s) => s.name.toLowerCase().includes(this._q) || s.groups.some((g) => g.toLowerCase().includes(this._q)) || this._net(s).toLowerCase().includes(this._q));
+    if (this._q) l = l.filter((s) => s.name.toLowerCase().includes(this._q) || s.groups.concat(this._net(s)).some((g) => g.toLowerCase().includes(this._q) || tc(g).toLowerCase().includes(this._q)));
     if (this._tab !== 'fav' && !this._cat) { const o = this._tab === 'all' ? this._nets() : this._cats(this._tab), ix = (s) => { const i = o.indexOf(this._sec(s)); return i < 0 ? 999 : i; }; l = l.map((s, i) => [ix(s), i, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]); }
     return l;
   }
   _logo(s) { return s.logo ? `background-image:url('${esc(s.logo)}')` : `background:${esc(s.color || '#666')}`; }
   _renderGrid() {
     const g = this.shadowRoot.getElementById('grid'); if (!this._stations) return; const l = this._list(), act = this._active(), shown = l.slice(0, this._lim), cnt = {}; let sec = ''; l.forEach((s) => { const k = this._sec(s); cnt[k] = (cnt[k] || 0) + 1; });
-    g.innerHTML = shown.length ? shown.map((s) => { const on = act && act.st.id === s.id, fv = this._fav.has(s.id), gr = (this._tab === 'all' || this._tab === 'fav' ? [this._net(s)] : []).concat(s.groups || []).slice(0, 3).join(' · '), k = this._sec(s), h = k && k !== sec ? `<div class="sec">${esc(k)}<small>${cnt[k]}</small></div>` : ''; sec = k; return `${h}<div class="tl${on ? ' on' : ''}" data-st="${esc(s.id)}" role="button" tabindex="0"><div class="lg" style="${this._logo(s)}">${s.logo ? '' : esc(initials(s.name))}</div><div class="nm"><b>${esc(s.name)}</b>${gr ? `<small>${esc(gr)}</small>` : ''}</div>${on && act.state === 'playing' ? '<div class="eq"><i></i><i></i><i></i></div>' : ''}<button class="fv${fv ? ' on' : ''}" data-fav="${esc(s.id)}" aria-label="Ulubiona"><ha-icon icon="${fv ? 'mdi:heart' : 'mdi:heart-outline'}"></ha-icon></button></div>`; }).join('')
-      + (l.length > shown.length ? `<button class="pill more" id="more" style="grid-column:1/-1">Pokaż więcej (${l.length - shown.length})</button>` : '') : `<div class="empty">${this._tab === 'fav' ? 'Dotknij serca przy stacji, aby dodać ją do ulubionych.' : 'Brak stacji dla tego wyszukiwania.'}</div>`;
+    g.innerHTML = shown.length ? shown.map((s) => { const on = act && act.st.id === s.id, fv = this._fav.has(s.id), gr = (this._tab === 'all' || this._tab === 'fav' ? [this._net(s)] : []).concat(s.groups || []).slice(0, 3).map(tc).join(' · '), k = this._sec(s), h = k && k !== sec ? `<div class="sec">${esc(tc(k))}<small>${cnt[k]}</small></div>` : ''; sec = k; return `${h}<div class="tl${on ? ' on' : ''}" data-st="${esc(s.id)}" role="button" tabindex="0"><div class="lg" style="${this._logo(s)}">${s.logo ? '' : esc(initials(s.name))}</div><div class="nm"><b>${esc(s.name)}</b>${gr ? `<small>${esc(gr)}</small>` : ''}</div>${on && act.state === 'playing' ? '<div class="eq"><i></i><i></i><i></i></div>' : ''}<button class="fv${fv ? ' on' : ''}" data-fav="${esc(s.id)}" aria-label="${t_('Ulubiona')}"><ha-icon icon="${fv ? 'mdi:heart' : 'mdi:heart-outline'}"></ha-icon></button></div>`; }).join('')
+      + (l.length > shown.length ? `<button class="pill more" id="more" style="grid-column:1/-1">${t_('Pokaż więcej')} (${l.length - shown.length})</button>` : '') : `<div class="empty">${this._tab === 'fav' ? t_('Dotknij serca przy stacji, aby dodać ją do ulubionych.') : t_('Brak stacji dla tego wyszukiwania.')}</div>`;
   }
   _refreshState(force) {
     if (!this._hass || !this._stations) return;
@@ -306,17 +314,17 @@ class RadioPlCard extends HTMLElement {
   }
   _renderNp() {
     const np = this.shadowRoot.getElementById('np'), gs = this._npGroups();
-    if (!gs.length) { const names = this._ctl().map((e) => this._hass.states[e].attributes.friendly_name || e); np.innerHTML = `<div class="np"><div class="cv" style="background:var(--divider-color)"><ha-icon icon="mdi:radio"></ha-icon></div><div class="ti"><b>Nic nie gra</b><span>${names.length ? 'Wybierz stację z listy' : 'Wybierz urządzenia i stację'}</span><small>${esc(names.join(', '))}</small></div></div>`; return; }
+    if (!gs.length) { const names = this._ctl().map((e) => this._hass.states[e].attributes.friendly_name || e); np.innerHTML = `<div class="np"><div class="cv" style="background:var(--divider-color)"><ha-icon icon="mdi:radio"></ha-icon></div><div class="ti"><b>${t_('Nic nie gra')}</b><span>${names.length ? t_('Wybierz stację z listy') : t_('Wybierz urządzenia i stację')}</span><small>${esc(names.join(', '))}</small></div></div>`; return; }
     const slAll = ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {};
     np.innerHTML = gs.map((g) => {
-      const nx = this._stepOf(g), sv = nx || g.st, info = nx ? {} : this._np[g.st.id] || {}, cover = info.cover || sv.logo, track = info.title ? (info.artist ? info.artist + ' – ' + info.title : info.title) : (info.gap ? 'Wiadomości lub reklamy' : '');
+      const nx = this._stepOf(g), sv = nx || g.st, info = nx ? {} : this._np[g.st.id] || {}, cover = info.cover || sv.logo, track = info.title ? (info.artist ? info.artist + ' – ' + info.title : info.title) : (info.gap ? t_('Wiadomości lub reklamy') : '');
       const names = g.eids.map((e) => this._hass.states[e].attributes.friendly_name || e), n = g.eids.length;
       const ends = g.eids.map((e) => Date.parse(slAll[e])).filter((x) => x > 0), left = ends.length ? Math.max(1, Math.ceil((Math.min(...ends) - Date.now()) / 60000)) : 0;
-      const lt = left ? ' · wyłączy się za ' + (left >= 60 ? Math.floor(left / 60) + ' g ' + (left % 60 ? left % 60 + ' min' : '') : left + ' min') : '';
-      const menu = this._slpMenu === g.st.id ? `<div class="slp"><span>Wyłącz radio za:</span>${[15, 30, 45, 60, 90, 120].map((m) => `<button data-sl="${m}">${m < 60 ? m + ' min' : m / 60 + ' g'}</button>`).join('')}${left ? '<button data-sl="0" class="x">Anuluj minutnik</button>' : ''}</div>` : '';
+      const lt = left ? t_(' · wyłączy się za ') + (left >= 60 ? Math.floor(left / 60) + (LNG === 'en' ? ' h ' : ' g ') + (left % 60 ? left % 60 + ' min' : '') : left + ' min') : '';
+      const menu = this._slpMenu === g.st.id ? `<div class="slp"><span>${t_('Wyłącz radio za:')}</span>${[15, 30, 45, 60, 90, 120].map((m) => `<button data-sl="${m}">${m < 60 ? m + ' min' : m / 60 + (LNG === 'en' ? ' h' : ' g')}</button>`).join('')}${left ? `<button data-sl="0" class="x">${t_('Anuluj minutnik')}</button>` : ''}</div>` : '';
       return `<div class="npg" data-sid="${esc(g.st.id)}"><div class="np"><div class="cv" style="${cover ? `background-image:url('${esc(cover)}')` : `background:${esc(sv.color)}`}">${cover ? '' : esc(initials(sv.name))}</div>
-      <div class="ti"><b>${esc(sv.name)}</b><span>${esc(nx ? 'Przełączam…' : track || (g.state === 'paused' ? 'Pauza' : 'Na żywo'))}</span><small>${esc(names.join(', '))}${n > 1 ? ' · ' + n + ' urządzenia naraz' : ''}${esc(lt)}</small></div>
-      <div class="ct"><button class="ib s${left ? ' on' : ''}" data-act="sleep" aria-label="Wyłącz po czasie" title="Wyłącz po czasie"><ha-icon icon="mdi:power-sleep"></ha-icon></button><button class="ib s" data-act="prev" aria-label="Poprzednia stacja" title="Poprzednia stacja"><ha-icon icon="mdi:skip-previous"></ha-icon></button><button class="ib pp" data-act="pp" aria-label="Pauza / wznów"><ha-icon icon="${(g.state === 'playing' || g.state === 'on') ? 'mdi:pause' : 'mdi:play'}"></ha-icon></button><button class="ib s" data-act="next" aria-label="Następna stacja" title="Następna stacja"><ha-icon icon="mdi:skip-next"></ha-icon></button><button class="ib s" data-act="stop" aria-label="Zatrzymaj"><ha-icon icon="mdi:stop"></ha-icon></button></div></div>${menu}</div>`;
+      <div class="ti"><b>${esc(sv.name)}</b><span>${esc(nx ? t_('Przełączam…') : track || (g.state === 'paused' ? t_('Pauza') : t_('Na żywo')))}</span><small>${esc(names.join(', '))}${n > 1 ? ' · ' + n + t_(' urządzenia naraz') : ''}${esc(lt)}</small></div>
+      <div class="ct"><button class="ib s${left ? ' on' : ''}" data-act="sleep" aria-label="${t_('Wyłącz po czasie')}" title="${t_('Wyłącz po czasie')}"><ha-icon icon="mdi:power-sleep"></ha-icon></button><button class="ib s" data-act="prev" aria-label="${t_('Poprzednia stacja')}" title="${t_('Poprzednia stacja')}"><ha-icon icon="mdi:skip-previous"></ha-icon></button><button class="ib pp" data-act="pp" aria-label="${t_('Pauza / wznów')}"><ha-icon icon="${(g.state === 'playing' || g.state === 'on') ? 'mdi:pause' : 'mdi:play'}"></ha-icon></button><button class="ib s" data-act="next" aria-label="${t_('Następna stacja')}" title="${t_('Następna stacja')}"><ha-icon icon="mdi:skip-next"></ha-icon></button><button class="ib s" data-act="stop" aria-label="${t_('Zatrzymaj')}"><ha-icon icon="mdi:stop"></ha-icon></button></div></div>${menu}</div>`;
     }).join('');
   }
   async _tick() {
@@ -330,6 +338,6 @@ class RadioPlCard extends HTMLElement {
 }
 if (!customElements.get('radio-pl-card')) customElements.define('radio-pl-card', RadioPlCard);
 window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === 'radio-pl-card')) window.customCards.push({type: 'radio-pl-card', name: 'Radio RMF ON i ZET', description: 'Stacje RMF ON i Eurozet na dowolnych odtwarzaczach Home Assistanta', preview: false});
+if (!window.customCards.some((c) => c.type === 'radio-pl-card')) window.customCards.push({type: 'radio-pl-card', name: 'Radio Aurora', description: 'Polskie stacje radiowe na dowolnych odtwarzaczach / Polish radio stations on any media player', preview: false});
 
 console.info(`%c RADIO-PL-CARD %c ${RPL_VER} `, 'background:#e4002b;color:#fff;border-radius:3px 0 0 3px', 'background:#333;color:#fff;border-radius:0 3px 3px 0');

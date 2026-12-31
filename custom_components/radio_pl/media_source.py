@@ -16,7 +16,7 @@ async def async_get_media_source(hass: HomeAssistant) -> MediaSource:
 
 
 class RadioMediaSource(MediaSource):
-    name = "Radio RMF ON i ZET"
+    name = "Radio Aurora"
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(DOMAIN)

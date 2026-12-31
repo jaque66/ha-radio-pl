@@ -1,4 +1,4 @@
-"""Integracja Radio RMF ON i ZET: odtwarzanie stacji na dowolnych odtwarzaczach HA + karta Lovelace."""
+"""Integracja Radio Aurora: odtwarzanie stacji na dowolnych odtwarzaczach HA + karta Lovelace."""
 
 from __future__ import annotations
 
@@ -197,7 +197,7 @@ def _entry(hass: HomeAssistant) -> ConfigEntry | None:
 def _coordinator(hass: HomeAssistant) -> RadioCoordinator:
     data = hass.data.get(DOMAIN)
     if not data:
-        raise HomeAssistantError("Integracja Radio RMF ON i ZET nie jest załadowana")
+        raise HomeAssistantError("Integracja Radio Aurora nie jest załadowana")
     return data["coordinator"]
 
 

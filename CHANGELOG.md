@@ -1,5 +1,19 @@
 # Changelog / Historia zmian
 
+## 1.3.1 – 2026-12-31
+
+**Restart Home Assistanta:** potrzebny po aktualizacji. / **Home Assistant restart:** required after the update.
+
+**PL**
+- Nowa nazwa: **Radio Aurora** (wcześniej „Radio RMF ON i ZET”) – w Marketplace, na liście integracji, w przeglądarce mediów i na liście kart. Nic nie trzeba przestawiać: domena `radio_pl`, karta `custom:radio-pl-card`, usługi, czujnik i ulubione działają jak dotąd.
+- Karta po angielsku: język bierze z ustawień użytkownika Home Assistanta (albo z opcji karty `language: pl` / `en`); przetłumaczone są też nazwy grup i kategorii stacji.
+- Integracja dodana wcześniej zachowuje swój dotychczasowy tytuł na liście; można go zmienić w menu ⋮ → Zmień nazwę.
+
+**EN**
+- New name: **Radio Aurora** (previously “Radio RMF ON i ZET”) – in the Marketplace, the integration list, the media browser and the card list. Nothing to change on your side: the `radio_pl` domain, the `custom:radio-pl-card` card, actions, sensor and favourites work as before.
+- The card is now available in English: it follows the Home Assistant user language (or the card option `language: pl` / `en`); station group and category names are translated too.
+- An integration added earlier keeps its current title in the list; you can change it under ⋮ → Rename.
+
 ## 1.3.0 – 2026-12-31
 
 **Restart Home Assistanta:** potrzebny po aktualizacji. / **Home Assistant restart:** required after the update.

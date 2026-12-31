@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Radio RMF ON i ZET",
+        "title": "Radio Aurora",
         "description": "Wybierz urządzenia, na których mają domyślnie grać stacje. Wszystko można zmienić później w karcie.",
         "data": {
           "targets": "Domyślne urządzenia",
@@ -21,7 +21,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Radio RMF ON i ZET",
+        "title": "Radio Aurora",
         "data": {
           "targets": "Domyślne urządzenia",
           "format": "Format strumienia",
