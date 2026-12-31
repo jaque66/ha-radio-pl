@@ -1,5 +1,15 @@
 # Changelog / Historia zmian
 
+## W przygotowaniu / Unreleased
+
+**PL**
+- Karta: atrybut `fill` dla dashboardów o stałej wysokości – przewija się tylko lista stacji, a odtwarzacz dopasowuje się i jest widoczny w całości.
+- Karta: lista urządzeń otwierana w górę nie wychodzi już poza kartę.
+
+**EN**
+- Card: `fill` attribute for fixed-height dashboards – only the station list scrolls, and the player adapts and stays fully visible.
+- Card: the device list no longer extends beyond the card when it opens upwards.
+
 ## 1.2.0 – 2026-12-30
 
 **Restart Home Assistanta:** potrzebny po aktualizacji. / **Home Assistant restart:** required after the update.

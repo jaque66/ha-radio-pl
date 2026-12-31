@@ -2,7 +2,7 @@
  * Wybór stacji RMF ON i Eurozet, wybór jednego lub wielu odtwarzaczy HA naraz,
  * co gra (tytuł z RMF ON / ICY), sterowanie (pauza, stop, głośność, wyciszenie).
  */
-const RPL_VER = '1.5.1';
+const RPL_VER = '1.6.0';
 const SUPPORT_PLAY_MEDIA = 512;
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -70,6 +70,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .npw > .np:only-child .cv { width: 120px; } .npw > .np:only-child .cv ha-icon { --mdc-icon-size: 56px; } .npg:only-child .ti, .npw > .np:only-child .ti { flex: none; width: 100%; } .npg:only-child .ti b, .npw > .np:only-child .ti b { font-size: 20px; } .npg:only-child .ti span, .npw > .np:only-child .ti span { font-size: 15px; white-space: normal; } .npg:only-child .ti small, .npw > .np:only-child .ti small { font-size: 12.5px; }
   .npg:only-child .ct { flex: none; width: 100%; } .npg:only-child .ib.pp { width: 60px; height: 60px; }
 }
+/* atrybut fill (stala wysokosc nadana z zewnatrz): przewija sie tylko lista stacji, odtwarzacz zawsze widoczny w calosci */
+:host([fill]) { height: 100%; container-type: size; }
+@container (min-width: 760px) {
+  :host([fill]) ha-card { height: 100%; box-sizing: border-box; } :host([fill]) .wr { height: 100%; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  :host([fill]) .lf { display: flex; flex-direction: column; min-height: 0; } :host([fill]) .srch, :host([fill]) .sels { flex: none; } :host([fill]) .grid { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: 14px; } :host([fill]) .grid > * { flex: none; }
+  :host([fill]) .rt { min-height: 0; } :host([fill]) .rs { position: relative; top: auto; height: 100%; display: flex; flex-direction: column; } :host([fill]) .rs > * { flex: none; } :host([fill]) .npw { flex: 0 1 auto; min-height: 0; overflow-y: auto; border-radius: 16px; margin-bottom: 10px; }
+  :host([fill]) .vol { margin-bottom: 8px; } :host([fill]) .npg:only-child .np, :host([fill]) .npw > .np:only-child { padding: 14px 16px; gap: 10px; }
+  :host([fill]) .npg:only-child .cv { width: clamp(72px, calc(100cqh - 318px), 220px); } :host([fill]) .npw > .np:only-child .cv { width: clamp(72px, calc(100cqh - 300px), 120px); } :host([fill]) .npg:only-child .ib.pp { width: 54px; height: 54px; }
+}
 `;
 
 class RadioPlCard extends HTMLElement {
@@ -81,6 +90,7 @@ class RadioPlCard extends HTMLElement {
   }
   setConfig(c) { this._cfg = Object.assign({title: 'Radio'}, c || {}); if (!this._built) this._build(); }
   getCardSize() { return 8; }
+  static get rplFill() { return true; }   // dashboard moze sprawdzic, czy karta zna atrybut fill
   static getStubConfig() { return {title: 'Radio'}; }
   connectedCallback() {
     this._timer = setInterval(() => this._tick(), 20000);
@@ -229,9 +239,9 @@ class RadioPlCard extends HTMLElement {
     this._open = k; const R = this.shadowRoot, card = R.querySelector('ha-card'); card.style.minHeight = '';
     R.querySelectorAll('.dd').forEach((d) => { const on = d.id === 'dd-' + k; d.classList.toggle('open', on); d.classList.remove('up'); d.querySelector('.ddm').hidden = !on; d.querySelector('.ddb').setAttribute('aria-expanded', on); });
     if (!k) return; if (k === 'dev') this._renderDevs(); else this._renderTabs();
-    const d = R.getElementById('dd-' + k), m = d.querySelector('.ddm'), z = (d.getBoundingClientRect().width / d.offsetWidth) || 1, b = d.getBoundingClientRect(), dn = (window.innerHeight - b.bottom) / z - 90, up = b.top / z - 90;   // z = skala interfejsu, 90 px zapasu na dok i naglowek
-    const top = k === 'dev' && dn < Math.min(m.scrollHeight, 260) && up > dn; d.classList.toggle('up', top); m.style.maxHeight = Math.max(180, Math.min(420, top ? up : dn)) + 'px';
-    const over = (m.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom) / z + 14; if (!top && over > 0) card.style.minHeight = card.offsetHeight + over + 'px';   // krotka lista stacji: karta rosnie, zeby menu nie zostalo przyciete
+    const d = R.getElementById('dd-' + k), m = d.querySelector('.ddm'), z = (d.getBoundingClientRect().width / d.offsetWidth) || 1, b = d.getBoundingClientRect(), cr = card.getBoundingClientRect(), fl = this.hasAttribute('fill'), dn = Math.min((window.innerHeight - b.bottom) / z - 90, fl ? (cr.bottom - b.bottom) / z - 20 : 1e4), up = Math.min(b.top / z - 90, (b.top - cr.top) / z - 14);   // z = skala interfejsu, 90 px zapasu na dok i naglowek
+    const top = k === 'dev' && dn < Math.min(m.scrollHeight, 260) && up > dn; d.classList.toggle('up', top); m.style.maxHeight = Math.max(top ? 120 : 180, Math.min(420, top ? up : dn)) + 'px';
+    const over = (m.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom) / z + 14; if (!top && over > 0 && !this.hasAttribute('fill')) card.style.minHeight = card.offsetHeight + over + 'px';   // krotka lista stacji: karta rosnie, zeby menu nie zostalo przyciete
     const on = m.querySelector('.oi.on'); if (on) m.scrollTop = Math.max(0, on.offsetTop - 80);
   }
   _ddClick(e) {
