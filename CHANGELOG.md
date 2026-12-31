@@ -1,6 +1,8 @@
 # Changelog / Historia zmian
 
-## W przygotowaniu / Unreleased
+## 1.3.0 – 2026-12-31
+
+**Restart Home Assistanta:** potrzebny po aktualizacji. / **Home Assistant restart:** required after the update.
 
 **PL**
 - Karta: atrybut `fill` dla dashboardów o stałej wysokości – przewija się tylko lista stacji, a odtwarzacz dopasowuje się i jest widoczny w całości.
