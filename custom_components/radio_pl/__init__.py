@@ -93,14 +93,13 @@ class TvPageView(HomeAssistantView):
 
 
 # ---- wygląd strony na TV (ustawiany w edytorze Aurora One: „Radio na TV”)
-TV_LAYOUTS = ("std", "cover", "clock", "min")
-TV_PARTS = ("clock", "date", "weather", "cover", "station", "artist")
-TV_BACKGROUNDS = ("fog", "night", "ocean", "sunset", "forest")
+# nazwy układów, teł i elementów zna strona tv.html (nieznane pomija) - nowy układ nie wymaga zmian tutaj
+TV_KEY = vol.All(str, vol.Match(r"^[a-z0-9]{1,16}$"))
 TV_PAGE_SCHEMA = vol.Schema(
     {
-        vol.Optional("lay", default="std"): vol.In(TV_LAYOUTS),
-        vol.Optional("hide", default=[]): vol.All([vol.In(TV_PARTS)], vol.Unique()),
-        vol.Optional("bg", default="fog"): vol.In(TV_BACKGROUNDS),
+        vol.Optional("lay", default="std"): TV_KEY,
+        vol.Optional("hide", default=[]): vol.All([TV_KEY], vol.Length(max=20), vol.Unique()),
+        vol.Optional("bg", default="fog"): TV_KEY,
         vol.Optional("ac", default="#7ddcff"): vol.All(str, vol.Match(r"^#[0-9a-fA-F]{6}$")),
         vol.Optional("fs", default=100): vol.All(vol.Coerce(int), vol.Range(min=70, max=140)),
     }

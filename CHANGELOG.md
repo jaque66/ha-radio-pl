@@ -7,12 +7,12 @@
 **PL**
 - Karta: **głośność dekoderów i telewizorów z Android TV** – gdy wybrane urządzenie nie pozwala ustawić poziomu przez Cast, karta pokazuje przyciski ciszej, głośniej i wycisz. Działają przez integrację Android TV Remote (encja o tej samej nazwie co odtwarzacz); przytrzymanie zmienia głośność dalej.
 - Karta: **na każdym urządzeniu inna stacja** – przy kilku urządzeniach nad kartą „teraz gra” jest rząd przycisków z ich nazwami i stacjami. Stacja, głośność, pauza, następna / poprzednia, stop i minutnik dotyczą wybranego urządzenia; „Razem” steruje wszystkimi wybranymi naraz.
-- Strona radia na TV: nowy wygląd i **ustawienia w edytorze Aurora One** (2.9 lub nowsza: Edytuj → Radio na TV): cztery układy, wybór elementów, tło, kolor i wielkość napisów.
+- Strona radia na TV: nowy wygląd i **ustawienia w edytorze Aurora One** (2.9 lub nowsza: Edytuj → Radio na TV): osiem układów (m.in. płyta winylowa, okładka w tle, korektor i radio retro), wybór elementów, tło, kolor i wielkość napisów.
 
 **EN**
 - Card: **volume for Android TV boxes and TVs** – when the selected device does not allow setting the level over Cast, the card shows volume down, volume up and mute buttons. They use the Android TV Remote integration (an entity with the same name as the player); hold to keep changing the volume.
 - Card: **a different station on each device** – with several devices, a row of buttons above “now playing” shows their names and stations. Station, volume, pause, next / previous, stop and the sleep timer apply to the chosen device; “Together” controls all selected devices at once.
-- Radio page on TV: a new look and **settings in the Aurora One editor** (2.9 or newer: Edit → Radio on TV): four layouts, a choice of elements, background, colour and text size.
+- Radio page on TV: a new look and **settings in the Aurora One editor** (2.9 or newer: Edit → Radio on TV): eight layouts (including vinyl record, cover background, equalizer and retro radio), a choice of elements, background, colour and text size.
 
 ## 1.3.1 – 2026-12-31
 
