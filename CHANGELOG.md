@@ -1,5 +1,13 @@
 # Changelog / Historia zmian
 
+## 1.4.0 – w przygotowaniu / in progress
+
+**PL**
+- Karta: **głośność dekoderów i telewizorów z Android TV** – gdy wybrane urządzenie nie pozwala ustawić poziomu przez Cast, karta pokazuje przyciski ciszej, głośniej i wycisz. Działają przez integrację Android TV Remote (encja o tej samej nazwie co odtwarzacz); przytrzymanie zmienia głośność dalej.
+
+**EN**
+- Card: **volume for Android TV boxes and TVs** – when the selected device does not allow setting the level over Cast, the card shows volume down, volume up and mute buttons. They use the Android TV Remote integration (an entity with the same name as the player); hold to keep changing the volume.
+
 ## 1.3.1 – 2026-12-31
 
 **Restart Home Assistanta:** potrzebny po aktualizacji. / **Home Assistant restart:** required after the update.

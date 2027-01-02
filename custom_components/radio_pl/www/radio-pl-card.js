@@ -2,10 +2,10 @@
  * Wybór stacji RMF ON i Eurozet, wybór jednego lub wielu odtwarzaczy HA naraz,
  * co gra (tytuł z RMF ON / ICY), sterowanie (pauza, stop, głośność, wyciszenie).
  */
-const RPL_VER = '1.7.0';
+const RPL_VER = '1.8.0';
 const SUPPORT_PLAY_MEDIA = 512;
 // jezyk karty: opcja language w konfiguracji, jezyk Aurora One, jezyk uzytkownika HA; polski domyslnie
-const EN = {"Szukaj stacji…": "Search stations…", "Wczytuję stacje…": "Loading stations…", "Nie udało się wczytać stacji. Sprawdź, czy integracja „Radio Aurora” jest dodana.": "Could not load the stations. Check that the “Radio Aurora” integration is added.", "Najpierw wybierz urządzenia, na których ma grać radio.": "First choose the devices to play the radio on.", "Lista stacji jest pusta.": "The station list is empty.", "Nie udało się zmienić stacji.": "Could not change the station.", "Radio wyłączy się za ": "Radio will turn off in ", "Minutnik wyłączony": "Timer off", "To urządzenie": "This device", "Urządzenia": "Devices", "Wybierz urządzenia": "Choose devices", "To urządzenie (ta przeglądarka)": "This device (this browser)", "✓ wybrane · ": "✓ selected · ", "gra": "playing", "pauza": "paused", "bezczynny": "idle", "wyłączony": "off", "włączony": "on", "czuwanie": "standby", "buforowanie": "buffering", "Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.": "No available players that can play stream addresses.", "Wszystkie stacje": "All stations", "Ulubione": "Favourites", "Wszystkie kategorie": "All categories", "Grupa": "Group", "Kategoria": "Category", "Ulubiona": "Favourite", "Pokaż więcej": "Show more", "Dotknij serca przy stacji, aby dodać ją do ulubionych.": "Tap the heart next to a station to add it to favourites.", "Brak stacji dla tego wyszukiwania.": "No stations match this search.", "Nic nie gra": "Nothing is playing", "Wybierz stację z listy": "Choose a station from the list", "Wybierz urządzenia i stację": "Choose devices and a station", "Wiadomości lub reklamy": "News or adverts", " · wyłączy się za ": " · turns off in ", "Wyłącz radio za:": "Turn the radio off in:", "Anuluj minutnik": "Cancel timer", "Przełączam…": "Switching…", "Pauza": "Paused", "Na żywo": "Live", " urządzenia naraz": " devices at once", "Wyłącz po czasie": "Sleep timer", "Poprzednia stacja": "Previous station", "Następna stacja": "Next station", "Pauza / wznów": "Pause / resume", "Zatrzymaj": "Stop"};
+const EN = {"Wycisz": "Mute", "Ciszej": "Volume down", "Głośniej": "Volume up", "Szukaj stacji…": "Search stations…", "Wczytuję stacje…": "Loading stations…", "Nie udało się wczytać stacji. Sprawdź, czy integracja „Radio Aurora” jest dodana.": "Could not load the stations. Check that the “Radio Aurora” integration is added.", "Najpierw wybierz urządzenia, na których ma grać radio.": "First choose the devices to play the radio on.", "Lista stacji jest pusta.": "The station list is empty.", "Nie udało się zmienić stacji.": "Could not change the station.", "Radio wyłączy się za ": "Radio will turn off in ", "Minutnik wyłączony": "Timer off", "To urządzenie": "This device", "Urządzenia": "Devices", "Wybierz urządzenia": "Choose devices", "To urządzenie (ta przeglądarka)": "This device (this browser)", "✓ wybrane · ": "✓ selected · ", "gra": "playing", "pauza": "paused", "bezczynny": "idle", "wyłączony": "off", "włączony": "on", "czuwanie": "standby", "buforowanie": "buffering", "Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.": "No available players that can play stream addresses.", "Wszystkie stacje": "All stations", "Ulubione": "Favourites", "Wszystkie kategorie": "All categories", "Grupa": "Group", "Kategoria": "Category", "Ulubiona": "Favourite", "Pokaż więcej": "Show more", "Dotknij serca przy stacji, aby dodać ją do ulubionych.": "Tap the heart next to a station to add it to favourites.", "Brak stacji dla tego wyszukiwania.": "No stations match this search.", "Nic nie gra": "Nothing is playing", "Wybierz stację z listy": "Choose a station from the list", "Wybierz urządzenia i stację": "Choose devices and a station", "Wiadomości lub reklamy": "News or adverts", " · wyłączy się za ": " · turns off in ", "Wyłącz radio za:": "Turn the radio off in:", "Anuluj minutnik": "Cancel timer", "Przełączam…": "Switching…", "Pauza": "Paused", "Na żywo": "Live", " urządzenia naraz": " devices at once", "Wyłącz po czasie": "Sleep timer", "Poprzednia stacja": "Previous station", "Następna stacja": "Next station", "Pauza / wznów": "Pause / resume", "Zatrzymaj": "Stop"};
 // nazwy grup i kategorii (klucze i zapamietany wybor zostaja po polsku)
 const EN_CAT = {"Grupa ZET": "ZET Group", "Eska i VOX": "Eska and VOX", "Złote Przeboje i TOK FM": "Złote Przeboje and TOK FM", "Polskie Radio": "Polish Radio", "Internetowe": "Internet radio", "Disco i dance": "Disco and dance", "Lokalne": "Local", "Świat": "World", "Główne": "Main", "Polska muzyka": "Polish music", "Dekady": "Decades", "Impreza": "Party", "Odprężenie": "Relax", "Muzyka klasyczna": "Classical music", "Muzyka świata": "World music", "Listy przebojów": "Charts", "Okazja": "Occasions", "RMF MAXX w miastach": "RMF MAXX in cities", "Pozostałe": "Other", "Popularne": "Popular", "Polecane": "Recommended", "W pracy": "At work", "Ogólnopolskie": "Nationwide", "Tematyczne": "Themed", "Regionalne": "Regional", "Informacje i publicystyka": "News and talk", "Jazz i spokojne": "Jazz and chill", "Taneczne": "Dance", "TOK FM i KISS FM": "TOK FM and KISS FM", "Śląsk i Zagłębie": "Silesia", "Disco i italo": "Disco and italo", "Eska w miastach": "Eska in cities", "Informacyjne": "News", "Inne": "Other", "Inne miasta": "Other cities", "Jazz i klasyka": "Jazz and classical", "Klubowe i elektroniczne": "Club and electronic", "Muzyka różna": "Mixed music", "Radio Plus i Planeta": "Radio Plus and Planeta", "Studenckie": "Student"};
 let LNG = 'pl';
@@ -44,7 +44,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ti small { display: block; font-size: 11px; color: var(--secondary-text-color); margin-top: 3px; opacity: .85; }
 .ct { display: flex; flex: 1 0 100%; align-items: center; justify-content: center; gap: 8px; } .ib.pp { width: 54px; height: 54px; } .ib { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--primary-color); color: var(--text-primary-color, #fff); display: grid; place-items: center; }
 .ib.s { background: transparent; color: var(--primary-text-color); border: 1px solid var(--divider-color); } .ib ha-icon { --mdc-icon-size: 24px; } .ib[disabled] { opacity: .4; cursor: default; }
-.vol { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; } .vol ha-icon { --mdc-icon-size: 22px; color: var(--secondary-text-color); cursor: pointer; } .vol input { flex: 1; accent-color: var(--primary-color); } .vol span { width: 36px; text-align: right; font-size: 12px; color: var(--secondary-text-color); }
+.vol { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; } .vol ha-icon { --mdc-icon-size: 22px; color: var(--secondary-text-color); cursor: pointer; } .vol input { flex: 1; accent-color: var(--primary-color); } .vst { display: flex; align-items: center; gap: 8px; margin: 0 4px 12px; } .vol[hidden], .vst[hidden] { display: none; } .vst button { flex: 1 1 0; min-width: 0; height: 42px; padding: 0; border: 0; border-radius: 14px; background: rgba(127,127,127,.16); color: var(--primary-text-color); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .vst button[data-v="mute"] { flex: 0 0 48px; } .vst button:active { background: color-mix(in srgb, var(--primary-color) 35%, transparent); } .vst ha-icon { --mdc-icon-size: 22px; pointer-events: none; }
+.vol span { width: 36px; text-align: right; font-size: 12px; color: var(--secondary-text-color); }
 .srch { display: flex; margin-bottom: 8px; } .srch input { flex: 1; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); border-radius: 12px; padding: 9px 12px; font: inherit; outline: none; } .srch input:focus { border-color: var(--primary-color); }
 /* listy rozwijane (grupa, kategoria, urzadzenia) */
 .sels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; } .sels.one { grid-template-columns: minmax(0, 1fr); }
@@ -122,6 +123,7 @@ class RadioPlCard extends HTMLElement {
       <div class="msg" id="msg" hidden></div>
       <div class="npw" id="np"></div>
       <div class="vol" id="vol"><ha-icon id="mute" icon="mdi:volume-high"></ha-icon><input id="vr" type="range" min="0" max="100" step="1"><span id="vv"></span></div>
+      <div class="vst" id="vst" hidden><button data-v="mute" aria-label="${t_('Wycisz')}"><ha-icon icon="mdi:volume-mute"></ha-icon></button><button data-v="down" aria-label="${t_('Ciszej')}"><ha-icon icon="mdi:volume-minus"></ha-icon></button><button data-v="up" aria-label="${t_('Głośniej')}"><ha-icon icon="mdi:volume-plus"></ha-icon></button></div>
       ${dd('dev')}</div></div>
       <div class="lf">      <div class="srch"><input id="q" type="search" placeholder="${t_('Szukaj stacji…')}" autocomplete="off"></div>
       <div class="sels" id="sels">${dd('net')}${dd('cat')}</div>
@@ -132,7 +134,8 @@ class RadioPlCard extends HTMLElement {
     this.shadowRoot.querySelectorAll('.dd').forEach((b) => { b.onclick = (e) => this._ddClick(e); });
     $('q').oninput = (e) => { this._q = e.target.value.trim().toLowerCase(); this._lim = 60; this._renderGrid(); };
     $('vr').oninput = (e) => { const val = +e.target.value; this._volAt = Date.now(); $('vv').textContent = val + '%'; clearTimeout(this._vt); this._vt = setTimeout(() => this._setVol(val / 100), 150); };   // wartosc czytana od razu: po zakonczeniu zdarzenia e.target wskazuje host karty (NaN -> blad "expected float")
-    $('mute').onclick = () => this._call('media_player', 'volume_mute', {entity_id: this._ctl(), is_volume_muted: !this._muted()});
+    $('mute').onclick = () => this._call('media_player', 'volume_mute', {entity_id: this._volSplit().sl, is_volume_muted: !this._muted()});
+    this._vstBind($('vst'));
     $('grid').onclick = (e) => this._gridClick(e);
     $('np').onclick = (e) => this._npClick(e);
   }
@@ -171,7 +174,7 @@ class RadioPlCard extends HTMLElement {
   // odtwarzacz Browser Mod tej przegladarki: dziala niezaleznie od adresu (lokalnie i z zewnatrz maja rozne identyfikatory, wiec zawsze bierzemy biezacy)
   _selfEnt() { const bm = window.browser_mod, id = bm && bm.browserID, e = id ? 'media_player.' + String(id).toLowerCase().replace(/[^a-z0-9_]/g, '_') : ''; return e && this._hass && this._hass.states[e] ? e : ''; }
   _targets() { const vis = new Set(this._players()); return (this._sel || []).filter((e) => this._hass.states[e] && vis.has(e)); }   // tylko urzadzenia z listy tej karty (zapamietany wybor moze zawierac odtwarzacze spoza niej)
-  _muted() { const t = this._ctl()[0]; return !!(t && this._hass.states[t].attributes.is_volume_muted); }
+  _muted() { const t = this._volSplit().sl[0]; return !!(t && this._hass.states[t].attributes.is_volume_muted); }
   // odtwarzacze, na ktorych integracja uruchomila stacje (czujnik radio_pl_now_playing): dziala tez dla urzadzen, ktore podmieniaja adres strumienia (np. ESPHome)
   _sensorPlayers() { const s = this._hass.states['sensor.radio_pl_now_playing']; return (s && s.attributes && s.attributes.players) || {}; }
   _stationOf(eid) {
@@ -198,7 +201,22 @@ class RadioPlCard extends HTMLElement {
   _ctl() { const p = this._playing(); return p.length ? p : this._targets(); }
   _call(d, s, data) { return this._hass.callService(d, s, data); }
   _toast(t) { const m = this.shadowRoot.getElementById('msg'); m.textContent = t; m.hidden = false; clearTimeout(this._mt); this._mt = setTimeout(() => { m.hidden = true; }, 4000); }
-  _setVol(v) { const t = this._ctl(); if (t.length) this._call('media_player', 'volume_set', {entity_id: t, volume_level: v}); }
+  // głośność krokami (Android TV Remote): encja, która umie tylko ciszej / głośniej, albo Cast bez regulacji (dekoder przez HDMI) z encją Remote o tej samej nazwie
+  _stepEnt(e) {
+    const st = this._hass.states, a = st[e].attributes, f = +a.supported_features || 0, off = (x) => ['off', 'unavailable', 'unknown'].includes(st[x].state);
+    if ((f & 4) && a.volume_level != null) return ''; if ((f & 1024) && !(f & 4)) return off(e) ? '' : e;
+    const R = this._hass.entities || {}, n = String(a.friendly_name || '').trim().toLowerCase(); if (!n) return '';
+    return Object.keys(R).find((x) => x !== e && R[x].platform === 'androidtv_remote' && x.startsWith('media_player.') && st[x] && !off(x) && ((+st[x].attributes.supported_features || 0) & 1024) && String(st[x].attributes.friendly_name || '').trim().toLowerCase() === n) || '';
+  }
+  _volSplit() { const sl = [], sp = []; this._ctl().forEach((e) => { const t = this._stepEnt(e); if (t) { if (!sp.includes(t)) sp.push(t); } else sl.push(e); }); return {sl, sp}; }
+  _volStep(k) { const t = this._volSplit().sp; if (!t.length) return; if (k === 'mute') this._call('media_player', 'volume_mute', {entity_id: t, is_volume_muted: this._hass.states[t[0]].attributes.is_volume_muted !== true}); else this._call('media_player', k === 'up' ? 'volume_up' : 'volume_down', {entity_id: t}); }
+  _vstBind(w) {   // dotknięcie = jeden krok, przytrzymanie powtarza (najwyżej 8 s)
+    let tm = 0, iv = 0, rep = false; const stop = () => { clearTimeout(tm); clearInterval(iv); tm = iv = 0; }, hit = (e) => e.target.closest('[data-v]');
+    w.addEventListener('pointerdown', (e) => { stop(); rep = false; const b = hit(e); if (!b || b.dataset.v === 'mute') return; const k = b.dataset.v, t0 = Date.now(); tm = setTimeout(() => { rep = true; this._volStep(k); iv = setInterval(() => { if (!this.isConnected || document.hidden || Date.now() - t0 > 8000) stop(); else this._volStep(k); }, 250); }, 450); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((x) => w.addEventListener(x, stop)); w.addEventListener('contextmenu', (e) => e.preventDefault());
+    w.addEventListener('click', (e) => { const b = hit(e); stop(); if (!b) return; if (rep) { rep = false; return; } this._volStep(b.dataset.v); });
+  }
+  _setVol(v) { const t = this._volSplit().sl; if (t.length) this._call('media_player', 'volume_set', {entity_id: t, volume_level: v}); }
 
   // ------------------------------------------------------------------ akcje
   _gridClick(e) {
@@ -302,14 +320,14 @@ class RadioPlCard extends HTMLElement {
   }
   _refreshState(force) {
     if (!this._hass || !this._stations) return;
-    const act = this._active(), key = JSON.stringify([this._npGroups().map((g) => [g.st.id, g.state, g.eids]), ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {}, this._ctl().map((e) => this._hass.states[e].state + (this._hass.states[e].attributes.volume_level ?? ''))]);
+    const act = this._active(), key = JSON.stringify([this._npGroups().map((g) => [g.st.id, g.state, g.eids]), ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {}, this._ctl().map((e) => this._hass.states[e].state + (this._hass.states[e].attributes.volume_level ?? '') + this._stepEnt(e))]);
     if (key !== this._lastKey || force) { this._lastKey = key; this._renderNp(act); this._renderGrid(); this._renderVol(); this._renderDevs(); this._tick(); }
   }
   _renderVol() {
-    const t = this._ctl(), vr = this.shadowRoot.getElementById('vr'), vv = this.shadowRoot.getElementById('vv'), mu = this.shadowRoot.getElementById('mute');
+    const sv = this._volSplit(), t = sv.sl, vr = this.shadowRoot.getElementById('vr'), vv = this.shadowRoot.getElementById('vv'), mu = this.shadowRoot.getElementById('mute');
     const lv = t.map((e) => this._hass.states[e].attributes.volume_level).filter((x) => typeof x === 'number'); const v = lv.length ? Math.round(lv.reduce((a, b) => a + b, 0) / lv.length * 100) : 0;
     if (this.shadowRoot.activeElement !== vr && Date.now() - (this._volAt || 0) > 3000) { vr.value = v; vv.textContent = v + '%'; }   // po ruchu suwaka urzadzenie (np. ESPHome) potrzebuje chwili na potwierdzenie - nie cofamy suwaka vr.disabled = !t.length;
-    const vw = this.shadowRoot.getElementById('vol'); if (vw) vw.hidden = t.length > 0 && !lv.length;   // urządzenia bez głośności (dekoder przez HDMI-CEC) - bez suwaka
+    const vw = this.shadowRoot.getElementById('vol'); if (vw) vw.hidden = (t.length > 0 || sv.sp.length > 0) && !lv.length; const vs = this.shadowRoot.getElementById('vst'); if (vs) vs.hidden = !sv.sp.length;   // urządzenia bez głośności (dekoder przez HDMI-CEC) - bez suwaka
     mu.setAttribute('icon', this._muted() ? 'mdi:volume-off' : v < 35 ? 'mdi:volume-low' : 'mdi:volume-high');
   }
   _renderNp() {
