@@ -92,6 +92,29 @@ class TvPageView(HomeAssistantView):
         return web.Response(body=body, content_type="text/html", charset="utf-8", headers={"Cache-Control": "no-store"})
 
 
+# ---- wygląd strony na TV (ustawiany w edytorze Aurora One: „Radio na TV”)
+TV_LAYOUTS = ("std", "cover", "clock", "min")
+TV_PARTS = ("clock", "date", "weather", "cover", "station", "artist")
+TV_BACKGROUNDS = ("fog", "night", "ocean", "sunset", "forest")
+TV_PAGE_SCHEMA = vol.Schema(
+    {
+        vol.Optional("lay", default="std"): vol.In(TV_LAYOUTS),
+        vol.Optional("hide", default=[]): vol.All([vol.In(TV_PARTS)], vol.Unique()),
+        vol.Optional("bg", default="fog"): vol.In(TV_BACKGROUNDS),
+        vol.Optional("ac", default="#7ddcff"): vol.All(str, vol.Match(r"^#[0-9a-fA-F]{6}$")),
+        vol.Optional("fs", default=100): vol.All(vol.Coerce(int), vol.Range(min=70, max=140)),
+    }
+)
+TV_PAGE_STORE = "radio_pl.tvpage"
+
+
+async def _load_tv_page(hass: HomeAssistant) -> dict[str, Any]:
+    try:
+        return TV_PAGE_SCHEMA(await Store(hass, 1, TV_PAGE_STORE).async_load() or {})
+    except vol.Invalid:
+        return TV_PAGE_SCHEMA({})
+
+
 async def _burst_lag(hass: HomeAssistant, url: str) -> float:
     """Ile sekund dźwięku serwer strumienia wysyła z góry po połączeniu (odbiornik gra od początku tego bufora,
     więc muzyka opóźnia się o tyle względem danych „teraz gra”). Mierzone raz na adres."""
@@ -171,7 +194,7 @@ class TvNowView(HomeAssistantView):
             wx = {"temp": temp, "hum": hum, "cond": cond}
         except Exception:  # noqa: BLE001 - pogoda jest dodatkiem
             wx = {}
-        return web.json_response({"station": {"id": st["id"], "name": st["name"], "logo": st.get("logo"), "url": url}, "title": np.get("title"), "artist": np.get("artist"), "cover": np.get("cover"), "gap": bool(np.get("gap")), "weather": wx, "lag": await _burst_lag(hass, url)},
+        return web.json_response({"station": {"id": st["id"], "name": st["name"], "logo": st.get("logo"), "url": url}, "title": np.get("title"), "artist": np.get("artist"), "cover": np.get("cover"), "gap": bool(np.get("gap")), "weather": wx, "lag": await _burst_lag(hass, url), "page": d.get("page") or {}},
                                  headers={"Cache-Control": "no-store"})
 
 
@@ -572,11 +595,33 @@ async def ws_set_targets(hass: HomeAssistant, connection: websocket_api.ActiveCo
     connection.send_result(msg["id"], {"targets": msg["targets"]})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "radio_pl/tv_page"})
+@callback
+def ws_tv_page(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    connection.send_result(msg["id"], {"page": (hass.data.get(DOMAIN) or {}).get("page") or TV_PAGE_SCHEMA({})})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "radio_pl/tv_page/set", vol.Required("page"): TV_PAGE_SCHEMA})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_tv_page_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Zapisuje wygląd strony radia na TV; otwarte strony biorą go przy najbliższym odświeżeniu danych (co 5 s)."""
+    data = hass.data.get(DOMAIN)
+    if not data:
+        connection.send_error(msg["id"], "not_loaded", "Integracja nie jest skonfigurowana")
+        return
+    data["page"] = msg["page"]
+    await Store(hass, 1, TV_PAGE_STORE).async_save(msg["page"])
+    connection.send_result(msg["id"], {"page": msg["page"]})
+
+
 # ---------------------------------------------------------------- konfiguracja
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     websocket_api.async_register_command(hass, ws_stations)
     websocket_api.async_register_command(hass, ws_now_playing)
     websocket_api.async_register_command(hass, ws_set_targets)
+    websocket_api.async_register_command(hass, ws_tv_page)
+    websocket_api.async_register_command(hass, ws_tv_page_set)
     return True
 
 
@@ -584,6 +629,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = RadioCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     hass.data[DOMAIN] = {"coordinator": coordinator, "now": {}, "active": {}, "unsubs": {}, "confirmed": set(), "tv": {}, "sleep": {}, "sleep_unsub": {}, "store": Store(hass, 1, STORE_KEY)}
+    hass.data[DOMAIN]["page"] = await _load_tv_page(hass)
     await _restore_state(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 

@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, SENSOR_ENTITY_ID, SIGNAL_ACTIVE
+from .const import DOMAIN, SENSOR_ENTITY_ID, SIGNAL_ACTIVE, TV_BROWSER
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -55,4 +55,4 @@ class RadioNowPlaying(SensorEntity):
         from datetime import datetime, timezone
 
         sl = {eid: datetime.fromtimestamp(end, tz=timezone.utc).isoformat() for eid, end in ((self.hass.data.get(DOMAIN) or {}).get("sleep") or {}).items()}
-        return {"players": players, "count": len(players), "tv": (self.hass.data.get(DOMAIN) or {}).get("tv"), "sleep": sl}
+        return {"players": players, "count": len(players), "tv": (self.hass.data.get(DOMAIN) or {}).get("tv"), "sleep": sl, "alias": {k: v[0] for k, v in TV_BROWSER.items()}}

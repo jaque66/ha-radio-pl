@@ -2,30 +2,49 @@
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radio TV</title>
 <style>
 html,body,*{cursor:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#050912;color:#eaf2ff;font-family:Roboto,'Segoe UI',sans-serif}
-#sh{position:fixed;left:0;top:0;right:0;bottom:0;background:radial-gradient(1100px 650px at 12% 8%,rgba(103,232,249,.20),transparent 62%),radial-gradient(1000px 700px at 92% 96%,rgba(167,139,250,.26),transparent 62%),radial-gradient(700px 500px at 60% 50%,rgba(244,114,182,.08),transparent 65%),linear-gradient(170deg,#0a1226 0%,#060b1a 55%,#050912 100%)}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1424;color:#eaf2fb;font-family:Inter,Roboto,'Segoe UI',sans-serif}
+/* tla: same gradienty, bez rozmyc i animowanych warstw (slabe dekodery) */
+#sh{position:fixed;left:0;top:0;right:0;bottom:0;background:radial-gradient(52vw 46vw at 20% 24%,rgba(42,61,110,.75),rgba(42,61,110,0) 72%),radial-gradient(48vw 44vw at 80% 20%,rgba(62,50,102,.75),rgba(62,50,102,0) 72%),radial-gradient(56vw 46vw at 57% 90%,rgba(29,79,94,.75),rgba(29,79,94,0) 72%),linear-gradient(135deg,#0d1424,#121c33)}
 #stage{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden}
-.w{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:0 7vw;box-sizing:border-box}
-.cv{flex:none;width:24vw;height:24vw;max-width:340px;max-height:340px;border-radius:30px;background-size:cover;background-position:center;background-color:#0d1428;border:2px solid rgba(103,232,249,.55);box-shadow:0 0 5vw rgba(103,232,249,.28),0 0 9vw rgba(167,139,250,.22);margin-right:4.5vw}
+.k{position:absolute;box-sizing:border-box;border-radius:2.2vw;border:1px solid rgba(255,255,255,.06);background:rgba(18,30,48,.66);box-shadow:0 .8vw 2.4vw rgba(0,0,0,.22)}
+.hd{left:3vw;right:3vw;top:3vw;height:12vw;background:var(--hd,#0e2240);border-color:transparent;display:flex;align-items:center;justify-content:space-between;padding:0 1.6vw 0 3vw}
+.ck{display:flex;align-items:center;font-size:6.6vw;font-weight:200;line-height:1;letter-spacing:-.02em}
+.ck small{display:block;margin-left:2.2vw;font-size:1.75vw;font-weight:500;letter-spacing:0;line-height:1.45;color:#eaf2fb}.ck small u{display:block;text-decoration:none;font-weight:400;color:#a9b8cc}
+.wx{display:flex;align-items:center;height:8.8vw;box-sizing:border-box;padding:0 2.6vw 0 1.8vw;border-radius:1.7vw;background:var(--wx,#22365a)}
+.wx:empty{display:none}.wx .wi{width:5vw;height:5vw;margin-right:1.5vw}.wx svg{display:block;width:5vw;height:5vw}.wx b{display:block;font-size:3.5vw;font-weight:300;line-height:1.05}.wx small{display:block;font-size:1.4vw;color:#b9c6d8;margin-top:.3vw}
+.w{left:3vw;right:3vw;top:17vw;bottom:3vw;display:flex;align-items:center;padding:0 3.4vw 0 3vw}
+.cv{flex:none;width:28vw;height:28vw;border-radius:1.8vw;background-size:cover;background-position:center;background-color:#22304a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cpath fill='%237ddcff' transform='translate(24 24)' d='M12 3v10.55A4 4 0 1 0 14 17V7h4V3z'/%3E%3C/svg%3E");margin-right:4vw}
 .ti{min-width:0;flex:1}
-.st{display:inline-block;padding:.7vw 1.8vw;border-radius:999px;background:linear-gradient(145deg,rgba(40,52,84,.78),rgba(14,20,38,.86));border:1px solid rgba(255,255,255,.16);font-size:1.9vw;font-weight:600;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 .4vw 2vw rgba(0,0,0,.35)}
-.eq{display:inline-block;width:30px;height:24px;margin-right:14px;vertical-align:middle;white-space:nowrap}.eq b{-webkit-transform-origin:50% 100%;transform-origin:50% 100%;display:inline-block;width:6px;margin-right:5px;height:100%;background:#67e8f9;box-shadow:0 0 8px #67e8f9;border-radius:3px;vertical-align:bottom;-webkit-animation:eq 1s ease-in-out infinite;animation:eq 1s ease-in-out infinite}.eq b:nth-child(2){-webkit-animation-delay:.25s;animation-delay:.25s;background:#a78bfa;box-shadow:0 0 8px #a78bfa}.eq b:nth-child(3){-webkit-animation-delay:.5s;animation-delay:.5s;background:#f472b6;box-shadow:0 0 8px #f472b6}
-@-webkit-keyframes eq{0%,100%{-webkit-transform:scaleY(.2)}50%{-webkit-transform:scaleY(1)}}@keyframes eq{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
-.t{margin:2.4vw 0 .6vw;font-size:4.6vw;font-weight:600;line-height:1.15;overflow:hidden;white-space:nowrap}
-.a{font-size:2.8vw;color:#b9c6ff;opacity:.92;overflow:hidden;white-space:nowrap}
+.st{display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box;padding:.75vw 1.9vw .75vw 1.4vw;border-radius:999px;background:var(--ac,#7ddcff);color:var(--ai,#0a2238);font-size:calc(1.9vw*var(--fs,1));font-weight:700;white-space:nowrap;overflow:hidden}
+.eq{flex:none;display:inline-block;width:1.9vw;height:1.6vw;margin-right:1vw;white-space:nowrap;font-size:0}.eq b{-webkit-transform-origin:50% 100%;transform-origin:50% 100%;display:inline-block;width:.4vw;margin-right:.24vw;height:100%;background:var(--ai,#0a2238);border-radius:.2vw;-webkit-animation:eq 1s ease-in-out infinite;animation:eq 1s ease-in-out infinite}.eq b:nth-child(2){-webkit-animation-delay:.25s;animation-delay:.25s}.eq b:nth-child(3){-webkit-animation-delay:.5s;animation-delay:.5s}
+@-webkit-keyframes eq{0%,100%{-webkit-transform:scaleY(.25)}50%{-webkit-transform:scaleY(1)}}@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.t{margin:2.6vw 0 .8vw;font-size:calc(4.6vw*var(--fs,1));font-weight:700;line-height:1.18;overflow:hidden;white-space:nowrap}
+.a{font-size:calc(2.7vw*var(--fs,1));line-height:1.3;color:#a9b8cc;overflow:hidden;white-space:nowrap}
 .mq i{display:inline-block;font-style:normal}.mq.go i{-webkit-animation:mq var(--d,14s) linear infinite;animation:mq var(--d,14s) linear infinite}
 @-webkit-keyframes mq{to{-webkit-transform:translateX(-50%)}}@keyframes mq{to{transform:translateX(-50%)}}
-.ck{position:absolute;top:2.6vw;right:4.5vw;font-size:6vw;font-weight:200;line-height:1;text-align:right;letter-spacing:-.02em;background:-webkit-linear-gradient(left,#fff 10%,#67e8f9 50%,#a78bfa 90%);background:linear-gradient(100deg,#fff 10%,#67e8f9 50%,#a78bfa 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.ck small{display:block;font-size:1.5vw;font-weight:300;letter-spacing:.16em;text-transform:uppercase;margin-top:.5vw;-webkit-text-fill-color:#aab8d8;opacity:.9}
-.wx{position:absolute;top:2.6vw;left:4.5vw;display:flex;align-items:center;padding:.8vw 2vw .8vw .8vw;border-radius:999px;background:linear-gradient(145deg,rgba(40,52,84,.78),rgba(14,20,38,.86));border:1px solid rgba(255,255,255,.14);box-shadow:0 .4vw 2vw rgba(0,0,0,.35)}
-.wx:empty{display:none}.wx .wi{width:4.6vw;height:4.6vw;border-radius:50%;display:-webkit-box;display:flex;align-items:center;justify-content:center;margin-right:1.2vw;background:radial-gradient(circle at 35% 30%,#16284a,#070c18 76%);border:1.5px solid rgba(103,232,249,.7);box-shadow:0 0 1.2vw rgba(103,232,249,.4)}.wx svg{width:3vw;height:3vw}.wx b{display:block;font-size:3.2vw;font-weight:300;line-height:1}.wx small{display:block;font-size:1.3vw;opacity:.75;margin-top:.3vw;letter-spacing:.08em;text-transform:uppercase}
-.au{position:absolute;bottom:3.4vw;left:7vw;font-size:1.1vw;letter-spacing:.4em;opacity:.45}
-#src{display:none;position:absolute;left:3vw;right:3vw;bottom:1vw;text-align:center;font-size:.95vw;line-height:1.3;opacity:.5;color:#aab8d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+/* --- wyglad z edytora (Aurora One -> Edytuj -> Radio na TV): klasa ukladu l-*, ukryte elementy h-*, tlo b-* --- */
+.h-clock .ck span,.h-date .ck small,.h-weather .wx,.h-cover .cv,.h-station .st,.h-artist .a{display:none!important}
+.h-clock .ck small{margin-left:0;font-size:2.4vw}.nohd .hd{display:none}.nohd .w{top:3vw}.h-station .t{margin-top:0}
+.b-night #sh{background:#04060c}.b-night{--hd:#0d1220;--wx:#1a2236}
+.b-ocean #sh{background:radial-gradient(60vw 50vw at 15% 20%,rgba(14,94,122,.7),rgba(14,94,122,0) 72%),radial-gradient(60vw 50vw at 85% 85%,rgba(20,62,120,.8),rgba(20,62,120,0) 72%),linear-gradient(135deg,#071a26,#0a2436)}.b-ocean{--hd:#0b3346;--wx:#14506a}
+.b-sunset #sh{background:radial-gradient(60vw 50vw at 15% 85%,rgba(150,62,48,.6),rgba(150,62,48,0) 72%),radial-gradient(60vw 50vw at 85% 15%,rgba(98,44,104,.75),rgba(98,44,104,0) 72%),linear-gradient(135deg,#1b1024,#2a1526)}.b-sunset{--hd:#3a1d3a;--wx:#5a2f4c}
+.b-forest #sh{background:radial-gradient(60vw 50vw at 20% 20%,rgba(30,92,66,.65),rgba(30,92,66,0) 72%),radial-gradient(60vw 50vw at 80% 90%,rgba(52,84,40,.55),rgba(52,84,40,0) 72%),linear-gradient(135deg,#0a1a14,#10261c)}.b-forest{--hd:#12382a;--wx:#1e5440}
+/* duza okladka */
+.l-cover .w{top:3vw;padding:0 3vw}.l-cover .cv{width:44vw;height:44vw;margin-right:3.4vw}.l-cover .hd{left:53.4vw;right:6vw;top:5.5vw;height:10vw;background:none;box-shadow:none;border:0;padding:0;z-index:2}
+.l-cover .ck{font-size:5.2vw}.l-cover .ck small{font-size:1.45vw;margin-left:1.4vw}.l-cover .wx{height:6.6vw;padding:0 1.5vw 0 1vw}.l-cover .wx .wi,.l-cover .wx svg{width:3.6vw;height:3.6vw}.l-cover .wx .wi{margin-right:.8vw}.l-cover .wx b{font-size:2.6vw}.l-cover .wx small{display:none}.l-cover .ti{padding-top:10vw}.l-cover.nohd .ti{padding-top:0}.l-cover.h-cover .hd{left:6vw}
+.l-cover .t{font-size:calc(3.9vw*var(--fs,1))}.l-cover .a{font-size:calc(2.4vw*var(--fs,1))}
+/* duzy zegar */
+.l-clock .hd{height:32vw;padding:0 3vw 0 4vw}.l-clock .ck{font-size:17vw}.l-clock .ck small{font-size:2.5vw;margin-left:3vw}.l-clock.h-clock .ck small{font-size:6vw}
+.l-clock .w{top:37vw}.l-clock .cv{width:12vw;height:12vw;margin-right:2.6vw}.l-clock .st{font-size:calc(1.4vw*var(--fs,1));padding:.45vw 1.4vw .45vw 1vw}.l-clock .eq{width:1.4vw;height:1.2vw}.l-clock .eq b{width:.3vw;margin-right:.16vw}.l-clock .t{margin:.7vw 0 .2vw;font-size:calc(3.2vw*var(--fs,1))}.l-clock .a{font-size:calc(1.9vw*var(--fs,1))}.l-clock.nohd .w{top:3vw}
+/* minimalny */
+.l-min .k{background:none;border:0;box-shadow:none}.l-min .hd{height:7vw}.l-min .ck{font-size:4.4vw}.l-min .ck small{font-size:1.4vw;margin-left:1.5vw}.l-min .wx{background:none;height:6vw}.l-min .wx .wi,.l-min .wx svg{width:3.4vw;height:3.4vw}.l-min .wx .wi{margin-right:.8vw}.l-min .wx b{font-size:2.6vw}.l-min .wx small{font-size:1.1vw}
+.l-min .w{top:10vw;padding:0 6vw}.l-min .cv{display:none}.l-min .ti{text-align:center}.l-min .t{font-size:calc(6.6vw*var(--fs,1))}.l-min .a{font-size:calc(3.4vw*var(--fs,1))}
+#src{display:none}#stt{position:absolute;right:4.6vw;bottom:4vw;font-size:.95vw;color:#a9b8cc;opacity:.45}
 #err{position:fixed;left:8px;bottom:8px;right:8px;font:14px monospace;color:#ff8a8a;z-index:9}
 </style></head><body>
-<div id="sh"></div><div id="stage"><div class="wx" id="wx"></div><div class="ck" id="ck"></div>
-<div class="w"><div class="cv" id="cv"></div><div class="ti"><span class="st"><span class="eq"><b></b><b></b><b></b></span><span id="sn">Radio</span></span><div class="t mq" id="tt"><i></i></div><div class="a mq" id="ar"><i></i></div></div></div>
-<div class="au">RADIO</div><div id="src"></div><div id="stt" style="position:absolute;right:3vw;bottom:3.4vw;font-size:1vw;opacity:.35"></div></div><div id="err"></div><audio id="au" autoplay></audio>
+<div id="sh"></div><div id="stage"><div class="k hd"><div class="ck" id="ck"></div><div class="wx" id="wx"></div></div>
+<div class="k w"><div class="cv" id="cv"></div><div class="ti"><span class="st"><span class="eq"><b></b><b></b><b></b></span><span id="sn">Radio</span></span><div class="t mq" id="tt"><i></i></div><div class="a mq" id="ar"><i></i></div></div></div>
+<div id="src"></div><div id="stt"></div></div><div id="err"></div><audio id="au" autoplay></audio>
 <script>
 function fit(){var h=Math.min(window.innerHeight||9999,screen.height||9999,Math.round((window.innerWidth||1280)*9/16)+0);document.getElementById('stage').style.bottom='auto';document.getElementById('stage').style.height=h+'px';}
 fit();window.onresize=fit;
@@ -34,27 +53,33 @@ window.onerror=function(m,u,l){document.getElementById('err').textContent+=m+' @
 var au=document.getElementById('au'),cur='',last='';
 function mq(id,txt){var el=document.getElementById(id);if(el.getAttribute('data-t')===txt)return;el.setAttribute('data-t',txt);var i=el.firstChild;i.textContent=txt;el.className=el.className.replace(' go','');
  setTimeout(function(){if(i.scrollWidth>el.clientWidth+2){i.textContent=txt+'   '+txt+'   ';el.style.setProperty('--d',Math.max(10,txt.length*.45)+'s');el.className+=' go';}},50);}
-function clock(){var d=new Date(),h=('0'+d.getHours()).slice(-2),m=('0'+d.getMinutes()).slice(-2);document.getElementById('ck').innerHTML=h+':'+m+'<small>'+d.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})+'</small>';}
-var WXI={sunny:['<circle cx="32" cy="32" r="11" fill="#ffd36b"/><g stroke="#ffd36b" stroke-width="3" stroke-linecap="round"><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/></g>','Słonecznie'],
-'clear-night':['<path d="M42 40A18 18 0 0 1 24 12a18 18 0 1 0 26 28z" fill="#cfe3ff"/>','Pogodna noc'],
-cloudy:['<path d="M18 46a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="#b9c8de"/>','Pochmurno'],
-partlycloudy:['<circle cx="24" cy="24" r="9" fill="#ffd36b"/><path d="M20 50a9 9 0 0 1 1-18 13 13 0 0 1 25 4 7 7 0 0 1-1 14z" fill="#b9c8de"/>','Częściowe zachmurzenie'],
-rainy:['<path d="M18 36a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="#9fb4d0"/><g stroke="#6fc3ff" stroke-width="3" stroke-linecap="round"><path d="M22 44l-3 8M32 44l-3 8M42 44l-3 8"/></g>','Deszcz'],
-snowy:['<path d="M18 36a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="#b9c8de"/><g fill="#fff"><circle cx="22" cy="48" r="2.5"/><circle cx="32" cy="52" r="2.5"/><circle cx="42" cy="48" r="2.5"/></g>','Śnieg'],
-lightning:['<path d="M18 36a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="#7d8aa3"/><path d="M34 34l-8 12h7l-3 10 11-14h-7z" fill="#ffd36b"/>','Burza'],
-fog:['<g stroke="#b9c8de" stroke-width="4" stroke-linecap="round"><path d="M12 24h40M16 34h36M12 44h40"/></g>','Mgła'],
-windy:['<g stroke="#b9c8de" stroke-width="4" stroke-linecap="round" fill="none"><path d="M10 26h30a6 6 0 1 0-6-6M10 38h40a6 6 0 1 1-6 6"/></g>','Wietrznie']};
+function clock(){var d=new Date(),h=('0'+d.getHours()).slice(-2),m=('0'+d.getMinutes()).slice(-2);var dn=d.toLocaleDateString('pl-PL',{weekday:'long'}),H='<span>'+h+':'+m+'</span><small>'+dn.charAt(0).toUpperCase()+dn.slice(1)+'<u>'+d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})+'</u></small>',el=document.getElementById('ck');if(el.innerHTML!==H)el.innerHTML=H;}
+var WXI={sunny:['<circle cx="32" cy="32" r="11" fill="none" stroke="#ffd08a" stroke-width="3"/><g stroke="#ffd08a" stroke-width="3" stroke-linecap="round"><path d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M49 15l-5 5M20 44l-5 5"/></g>','Słonecznie'],
+'clear-night':['<path d="M50 38A20 20 0 1 1 28 13a16 16 0 0 0 22 25z" fill="none" stroke="#ffd08a" stroke-width="3" stroke-linejoin="round"/>','Pogodna noc'],
+cloudy:['<path d="M18 46a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="none" stroke="#ffd08a" stroke-width="3" stroke-linejoin="round"/>','Pochmurno'],
+partlycloudy:['<g fill="none" stroke="#ffd08a" stroke-width="3" stroke-linecap="round"><path d="M31 21a9 9 0 0 0-15 9"/><path d="M23 6v4M8 21h4M12 10l3 3M35 9l-3 3"/></g><g transform="translate(3 6)"><path d="M18 46a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="none" stroke="#ffd08a" stroke-width="3" stroke-linejoin="round"/></g>','Częściowe zachmurzenie'],
+rainy:['<path d="M18 38a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="none" stroke="#ffd08a" stroke-width="3" stroke-linejoin="round"/><g stroke="#7ddcff" stroke-width="3" stroke-linecap="round"><path d="M22 46l-3 8M32 46l-3 8M42 46l-3 8"/></g>','Deszcz'],
+snowy:['<path d="M18 38a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="none" stroke="#ffd08a" stroke-width="3" stroke-linejoin="round"/><g fill="#7ddcff"><circle cx="22" cy="48" r="2.5"/><circle cx="32" cy="53" r="2.5"/><circle cx="42" cy="48" r="2.5"/></g>','Śnieg'],
+lightning:['<path d="M18 38a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8 8 0 0 1-1 16z" fill="none" stroke="#ffd08a" stroke-width="3" stroke-linejoin="round"/><path d="M34 34l-8 12h7l-3 10 11-14h-7z" fill="#ffd08a"/>','Burza'],
+fog:['<g stroke="#ffd08a" stroke-width="3" stroke-linecap="round"><path d="M12 24h40M16 34h36M12 44h40"/></g>','Mgła'],
+windy:['<g stroke="#ffd08a" stroke-width="3" stroke-linecap="round" fill="none"><path d="M10 26h30a6 6 0 1 0-6-6M10 38h40a6 6 0 1 1-6 6"/></g>','Wietrznie']};
 WXI['snowy-rainy']=WXI.snowy;WXI.pouring=WXI.rainy;WXI['lightning-rainy']=WXI.lightning;WXI.hail=WXI.snowy;WXI['windy-variant']=WXI.windy;WXI.exceptional=WXI.cloudy;
 function wxdraw(w){var el=document.getElementById('wx');if(!w||(w.temp==null&&!w.cond)){el.innerHTML='';return;}var i=WXI[w.cond]||WXI.cloudy,t=w.temp==null?'':String(w.temp).replace('.',',')+'°',k=(i[1]||'')+(w.hum!=null?' · '+Math.round(w.hum)+'%':'');
  var key=t+'|'+k+'|'+w.cond;if(el.getAttribute('data-k')===key)return;el.setAttribute('data-k',key);el.innerHTML='<div class="wi"><svg viewBox="0 0 64 64">'+i[0]+'</svg></div><div><b>'+t+'</b><small>'+k+'</small></div>';}
+var PV=/[?&]podglad=1/.test(location.search),PG='';
+function page(p){p=p||{};var key=JSON.stringify(p);if(key===PG)return;PG=key;var ok=function(v,l,d){return l.indexOf(v)>=0?v:d;},H=(Object.prototype.toString.call(p.hide)==='[object Array]'?p.hide:[]).filter(function(x){return ['clock','date','weather','cover','station','artist'].indexOf(x)>=0;}),hid=function(x){return H.indexOf(x)>=0;},c=['l-'+ok(p.lay,['std','cover','clock','min'],'std'),'b-'+ok(p.bg,['fog','night','ocean','sunset','forest'],'fog')];
+ H.forEach(function(x){c.push('h-'+x);});if(hid('clock')&&hid('date')&&hid('weather'))c.push('nohd');document.body.className=c.join(' ');
+ var ac=/^#[0-9a-f]{6}$/i.test(p.ac||'')?p.ac:'#7ddcff',n=parseInt(ac.slice(1),16),lum=((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000,S=document.body.style;S.setProperty('--ac',ac);S.setProperty('--ai',lum>140?'#0a2238':'#ffffff');S.setProperty('--fs',String(Math.max(70,Math.min(140,+p.fs||100))/100));
+ ['tt','ar'].forEach(function(id){var el=document.getElementById(id),t=el.getAttribute('data-t');if(t){el.removeAttribute('data-t');mq(id,t);}});}
 function draw(r){
+ if(r&&r.page)page(r.page);
  wxdraw(r&&r.weather);
  if(!r||!r.station)return;var st=r.station;document.getElementById('sn').textContent=st.name;
  if(st.url&&st.url!==cur){cur=st.url;au.src=cur;document.getElementById('src').textContent='Strumień: '+cur+'  ·  strona: '+location.origin+'  ·  urządzenie: '+(DEV||'-');var p=au.play();if(p&&p.catch)p.catch(function(){});}
  var img=(r.cover||st.logo||'').replace('/100_100_','/200_200_');
  var lag=Math.max(0,Math.min(40,(r.lag||0)+(LAGX||0)))*1000,it={at:Date.now()+lag,img:img,tt:r.title||st.name,ar:r.title?(r.artist||''):(r.gap?'Wiadomości lub reklamy':'Na żywo')};if(st.url!==q.u){q.u=st.url;q.l=[];apply(it);}else{var L=q.l[q.l.length-1];if(!L||L.tt!==it.tt||L.ar!==it.ar||L.img!==it.img)q.l.push(it);}}
 var q={u:'',l:[]},LAGX=parseFloat((/[?&]lag=([^&]*)/.exec(location.search)||[0,0])[1])||0;
-function apply(it){if(it.img!==last){last=it.img;document.getElementById('cv').style.backgroundImage=it.img?"url('"+it.img+"')":'none';}mq('tt',it.tt);mq('ar',it.ar);}
+function apply(it){if(it.img!==last){last=it.img;document.getElementById('cv').style.backgroundImage=it.img?"url('"+it.img+"')":'';}mq('tt',it.tt);mq('ar',it.ar);}
 setInterval(function(){while(q.l.length&&q.l[0].at<=Date.now())apply(q.l.shift());},500);
 var DEV=(/[?&]d=([^&]*)/.exec(location.search)||[0,''])[1];DEV=decodeURIComponent(DEV);var okAt='',errs=0;
 function stat(){var d=new Date(),el=document.getElementById('stt');if(el)el.textContent='odśw. '+okAt+(errs?' · błędy: '+errs:'');}
@@ -62,7 +87,12 @@ function poll(){var x=new XMLHttpRequest();x.open('GET','/radio_pl/np?d='+encode
  x.onload=function(){try{draw(JSON.parse(x.responseText));var d=new Date();okAt=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);}catch(e){errs++;}stat();};
  x.onerror=x.ontimeout=function(){errs++;stat();};x.send();}
 au.addEventListener('error',function(){setTimeout(function(){if(cur){au.src=cur;au.play();}},5000);});
-try{var de=document.documentElement;(de.requestFullscreen||de.webkitRequestFullscreen||function(){}).call(de);}catch(e){}
-clock();setInterval(clock,20000);poll();setInterval(poll,5000);
+try{if(!PV){var de=document.documentElement;(de.requestFullscreen||de.webkitRequestFullscreen||function(){}).call(de);}}catch(e){}
+clock();setInterval(clock,20000);
+if(PV){   /* podglad w edytorze: przykladowe dane, bez dzwieku i bez odpytywania */
+ page({});wxdraw({temp:8.5,hum:72,cond:'partlycloudy'});document.getElementById('sn').textContent='Radio Aurora';apply({img:'',tt:'Tytuł utworu',ar:'Wykonawca'});
+ window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.aoTv)page(e.data.aoTv);});
+ window.addEventListener('resize',function(){var k=PG;PG='';page(JSON.parse(k||'{}'));});try{parent.postMessage({aoTvReady:1},location.origin);}catch(e){}
+}else{poll();setInterval(poll,5000);}
 })();
 </script></body></html>

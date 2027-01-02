@@ -2,10 +2,10 @@
  * Wybór stacji RMF ON i Eurozet, wybór jednego lub wielu odtwarzaczy HA naraz,
  * co gra (tytuł z RMF ON / ICY), sterowanie (pauza, stop, głośność, wyciszenie).
  */
-const RPL_VER = '1.8.0';
+const RPL_VER = '1.9.0';
 const SUPPORT_PLAY_MEDIA = 512;
 // jezyk karty: opcja language w konfiguracji, jezyk Aurora One, jezyk uzytkownika HA; polski domyslnie
-const EN = {"Wycisz": "Mute", "Ciszej": "Volume down", "Głośniej": "Volume up", "Szukaj stacji…": "Search stations…", "Wczytuję stacje…": "Loading stations…", "Nie udało się wczytać stacji. Sprawdź, czy integracja „Radio Aurora” jest dodana.": "Could not load the stations. Check that the “Radio Aurora” integration is added.", "Najpierw wybierz urządzenia, na których ma grać radio.": "First choose the devices to play the radio on.", "Lista stacji jest pusta.": "The station list is empty.", "Nie udało się zmienić stacji.": "Could not change the station.", "Radio wyłączy się za ": "Radio will turn off in ", "Minutnik wyłączony": "Timer off", "To urządzenie": "This device", "Urządzenia": "Devices", "Wybierz urządzenia": "Choose devices", "To urządzenie (ta przeglądarka)": "This device (this browser)", "✓ wybrane · ": "✓ selected · ", "gra": "playing", "pauza": "paused", "bezczynny": "idle", "wyłączony": "off", "włączony": "on", "czuwanie": "standby", "buforowanie": "buffering", "Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.": "No available players that can play stream addresses.", "Wszystkie stacje": "All stations", "Ulubione": "Favourites", "Wszystkie kategorie": "All categories", "Grupa": "Group", "Kategoria": "Category", "Ulubiona": "Favourite", "Pokaż więcej": "Show more", "Dotknij serca przy stacji, aby dodać ją do ulubionych.": "Tap the heart next to a station to add it to favourites.", "Brak stacji dla tego wyszukiwania.": "No stations match this search.", "Nic nie gra": "Nothing is playing", "Wybierz stację z listy": "Choose a station from the list", "Wybierz urządzenia i stację": "Choose devices and a station", "Wiadomości lub reklamy": "News or adverts", " · wyłączy się za ": " · turns off in ", "Wyłącz radio za:": "Turn the radio off in:", "Anuluj minutnik": "Cancel timer", "Przełączam…": "Switching…", "Pauza": "Paused", "Na żywo": "Live", " urządzenia naraz": " devices at once", "Wyłącz po czasie": "Sleep timer", "Poprzednia stacja": "Previous station", "Następna stacja": "Next station", "Pauza / wznów": "Pause / resume", "Zatrzymaj": "Stop"};
+const EN = {"Razem": "Together", "Którym urządzeniem sterujesz": "Device to control", "wybrane: ": "selected: ", "nic nie gra": "nothing playing", "Wybierz stację dla tego urządzenia": "Choose a station for this device", "Wycisz": "Mute", "Ciszej": "Volume down", "Głośniej": "Volume up", "Szukaj stacji…": "Search stations…", "Wczytuję stacje…": "Loading stations…", "Nie udało się wczytać stacji. Sprawdź, czy integracja „Radio Aurora” jest dodana.": "Could not load the stations. Check that the “Radio Aurora” integration is added.", "Najpierw wybierz urządzenia, na których ma grać radio.": "First choose the devices to play the radio on.", "Lista stacji jest pusta.": "The station list is empty.", "Nie udało się zmienić stacji.": "Could not change the station.", "Radio wyłączy się za ": "Radio will turn off in ", "Minutnik wyłączony": "Timer off", "To urządzenie": "This device", "Urządzenia": "Devices", "Wybierz urządzenia": "Choose devices", "To urządzenie (ta przeglądarka)": "This device (this browser)", "✓ wybrane · ": "✓ selected · ", "gra": "playing", "pauza": "paused", "bezczynny": "idle", "wyłączony": "off", "włączony": "on", "czuwanie": "standby", "buforowanie": "buffering", "Brak dostępnych odtwarzaczy obsługujących odtwarzanie adresów.": "No available players that can play stream addresses.", "Wszystkie stacje": "All stations", "Ulubione": "Favourites", "Wszystkie kategorie": "All categories", "Grupa": "Group", "Kategoria": "Category", "Ulubiona": "Favourite", "Pokaż więcej": "Show more", "Dotknij serca przy stacji, aby dodać ją do ulubionych.": "Tap the heart next to a station to add it to favourites.", "Brak stacji dla tego wyszukiwania.": "No stations match this search.", "Nic nie gra": "Nothing is playing", "Wybierz stację z listy": "Choose a station from the list", "Wybierz urządzenia i stację": "Choose devices and a station", "Wiadomości lub reklamy": "News or adverts", " · wyłączy się za ": " · turns off in ", "Wyłącz radio za:": "Turn the radio off in:", "Anuluj minutnik": "Cancel timer", "Przełączam…": "Switching…", "Pauza": "Paused", "Na żywo": "Live", " urządzenia naraz": " devices at once", "Wyłącz po czasie": "Sleep timer", "Poprzednia stacja": "Previous station", "Następna stacja": "Next station", "Pauza / wznów": "Pause / resume", "Zatrzymaj": "Stop"};
 // nazwy grup i kategorii (klucze i zapamietany wybor zostaja po polsku)
 const EN_CAT = {"Grupa ZET": "ZET Group", "Eska i VOX": "Eska and VOX", "Złote Przeboje i TOK FM": "Złote Przeboje and TOK FM", "Polskie Radio": "Polish Radio", "Internetowe": "Internet radio", "Disco i dance": "Disco and dance", "Lokalne": "Local", "Świat": "World", "Główne": "Main", "Polska muzyka": "Polish music", "Dekady": "Decades", "Impreza": "Party", "Odprężenie": "Relax", "Muzyka klasyczna": "Classical music", "Muzyka świata": "World music", "Listy przebojów": "Charts", "Okazja": "Occasions", "RMF MAXX w miastach": "RMF MAXX in cities", "Pozostałe": "Other", "Popularne": "Popular", "Polecane": "Recommended", "W pracy": "At work", "Ogólnopolskie": "Nationwide", "Tematyczne": "Themed", "Regionalne": "Regional", "Informacje i publicystyka": "News and talk", "Jazz i spokojne": "Jazz and chill", "Taneczne": "Dance", "TOK FM i KISS FM": "TOK FM and KISS FM", "Śląsk i Zagłębie": "Silesia", "Disco i italo": "Disco and italo", "Eska w miastach": "Eska in cities", "Informacyjne": "News", "Inne": "Other", "Inne miasta": "Other cities", "Jazz i klasyka": "Jazz and classical", "Klubowe i elektroniczne": "Club and electronic", "Muzyka różna": "Mixed music", "Radio Plus i Planeta": "Radio Plus and Planeta", "Studenckie": "Student"};
 let LNG = 'pl';
@@ -44,7 +44,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ti small { display: block; font-size: 11px; color: var(--secondary-text-color); margin-top: 3px; opacity: .85; }
 .ct { display: flex; flex: 1 0 100%; align-items: center; justify-content: center; gap: 8px; } .ib.pp { width: 54px; height: 54px; } .ib { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--primary-color); color: var(--text-primary-color, #fff); display: grid; place-items: center; }
 .ib.s { background: transparent; color: var(--primary-text-color); border: 1px solid var(--divider-color); } .ib ha-icon { --mdc-icon-size: 24px; } .ib[disabled] { opacity: .4; cursor: default; }
-.vol { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; } .vol ha-icon { --mdc-icon-size: 22px; color: var(--secondary-text-color); cursor: pointer; } .vol input { flex: 1; accent-color: var(--primary-color); } .vst { display: flex; align-items: center; gap: 8px; margin: 0 4px 12px; } .vol[hidden], .vst[hidden] { display: none; } .vst button { flex: 1 1 0; min-width: 0; height: 42px; padding: 0; border: 0; border-radius: 14px; background: rgba(127,127,127,.16); color: var(--primary-text-color); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .vst button[data-v="mute"] { flex: 0 0 48px; } .vst button:active { background: color-mix(in srgb, var(--primary-color) 35%, transparent); } .vst ha-icon { --mdc-icon-size: 22px; pointer-events: none; }
+.vol { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; } .vol ha-icon { --mdc-icon-size: 22px; color: var(--secondary-text-color); cursor: pointer; } .vol input { flex: 1; accent-color: var(--primary-color); } .un { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; } .un button { flex: 1 1 120px; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 12px; border: 1px solid var(--divider-color); border-radius: 14px; background: transparent; color: var(--primary-text-color); text-align: left; } .un button.on { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 16%, transparent); box-shadow: inset 0 0 0 1px var(--primary-color); } .un b, .un small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .un b { font-size: 13px; font-weight: 600; } .un small { font-size: 11px; color: var(--secondary-text-color); }
+.vst { display: flex; align-items: center; gap: 8px; margin: 0 4px 12px; } .vol[hidden], .vst[hidden] { display: none; } .vst button { flex: 1 1 0; min-width: 0; height: 42px; padding: 0; border: 0; border-radius: 14px; background: rgba(127,127,127,.16); color: var(--primary-text-color); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .vst button[data-v="mute"] { flex: 0 0 48px; } .vst button:active { background: color-mix(in srgb, var(--primary-color) 35%, transparent); } .vst ha-icon { --mdc-icon-size: 22px; pointer-events: none; }
 .vol span { width: 36px; text-align: right; font-size: 12px; color: var(--secondary-text-color); }
 .srch { display: flex; margin-bottom: 8px; } .srch input { flex: 1; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); border-radius: 12px; padding: 9px 12px; font: inherit; outline: none; } .srch input:focus { border-color: var(--primary-color); }
 /* listy rozwijane (grupa, kategoria, urzadzenia) */
@@ -86,6 +87,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   :host([fill]) .rt { min-height: 0; } :host([fill]) .rs { position: relative; top: auto; height: 100%; display: flex; flex-direction: column; } :host([fill]) .rs > * { flex: none; } :host([fill]) .npw { flex: 0 1 auto; min-height: 0; overflow-y: auto; border-radius: 16px; margin-bottom: 10px; }
   :host([fill]) .vol { margin-bottom: 8px; } :host([fill]) .npg:only-child .np, :host([fill]) .npw > .np:only-child { padding: 14px 16px; gap: 10px; }
   :host([fill]) .npg:only-child .cv { width: clamp(72px, calc(100cqh - 318px), 220px); } :host([fill]) .npw > .np:only-child .cv { width: clamp(72px, calc(100cqh - 300px), 120px); } :host([fill]) .npg:only-child .ib.pp { width: 54px; height: 54px; }
+  :host([fill]) .mu .npg:only-child .cv { width: clamp(64px, calc(100cqh - 430px), 200px); } :host([fill]) .mu .npw > .np:only-child .cv { width: clamp(64px, calc(100cqh - 410px), 110px); }
 }
 `;
 
@@ -121,6 +123,7 @@ class RadioPlCard extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
       <div class="wr"><div class="rt"><div class="rs"><div class="hd"><h2></h2></div>
       <div class="msg" id="msg" hidden></div>
+      <div class="un" id="un" role="group" aria-label="${t_('Którym urządzeniem sterujesz')}" hidden></div>
       <div class="npw" id="np"></div>
       <div class="vol" id="vol"><ha-icon id="mute" icon="mdi:volume-high"></ha-icon><input id="vr" type="range" min="0" max="100" step="1"><span id="vv"></span></div>
       <div class="vst" id="vst" hidden><button data-v="mute" aria-label="${t_('Wycisz')}"><ha-icon icon="mdi:volume-mute"></ha-icon></button><button data-v="down" aria-label="${t_('Ciszej')}"><ha-icon icon="mdi:volume-minus"></ha-icon></button><button data-v="up" aria-label="${t_('Głośniej')}"><ha-icon icon="mdi:volume-plus"></ha-icon></button></div>
@@ -138,12 +141,13 @@ class RadioPlCard extends HTMLElement {
     this._vstBind($('vst'));
     $('grid').onclick = (e) => this._gridClick(e);
     $('np').onclick = (e) => this._npClick(e);
+    $('un').onclick = (e) => { const b = e.target.closest('[data-un]'); if (!b) return; this._foc = b.dataset.un; this._slpMenu = null; this._volAt = 0; this._npAtS = {}; this._refreshState(true); };
   }
 
   // napisy narysowane przed poznaniem jezyka uzytkownika
   _relabel() {
     this.shadowRoot.getElementById('q').placeholder = t_('Szukaj stacji…');
-    if (this._stations) { this._renderTabs(); this._renderGrid(); this._renderDevs(); this._renderNp(); } else { const e = this.shadowRoot.querySelector('#grid .empty'); if (e) e.textContent = t_('Wczytuję stacje…'); }
+    if (this._stations) { this._renderTabs(); this._renderGrid(); this._renderDevs(); this._renderUn(); this._renderNp(); } else { const e = this.shadowRoot.querySelector('#grid .empty'); if (e) e.textContent = t_('Wczytuję stacje…'); }
   }
 
   async _load() {
@@ -183,11 +187,25 @@ class RadioPlCard extends HTMLElement {
     const sp = this._sensorPlayers()[eid]; return sp ? (this._stations || []).find((x) => x.id === sp.station) || null : null;
   }
   // wszystkie odtwarzacze grajace stacje radiowa (wybrane w karcie lub uruchomione gdzie indziej)
-  _playing() {
+  _playing(all) {
+    const f = all ? '' : this._foc1(); if (f) return this._playing(true).filter((e) => this._cn(e) === f);
     const st = this._hass.states, ids = new Set([...this._targets(), ...Object.keys(this._sensorPlayers())]); const out = [];
     const sp = this._sensorPlayers();
     // odtwarzacze, które nie zgłaszają stanu „playing” (Android TV, Companion App), uznajemy za grające, dopóki są włączone, a sensor mówi, że mają stację
     ids.forEach((e) => { const s = st[e]; if (s && (['playing', 'paused', 'buffering'].includes(s.state) || (sp[e] && sp[e].confirmed === false && !['off', 'unavailable', 'unknown', 'standby'].includes(s.state))) && this._stationOf(e)) out.push(e); }); return out;
+  }
+  // ---- kilka urządzeń, na każdym inna stacja: karta steruje jednym wybranym urządzeniem albo wszystkimi wybranymi („Razem”)
+  // odbiornik TV ma dwie encje (Cast i przeglądarkę) - czujnik podaje, która z nich zgłasza grającą stację
+  _cn(e) { const a = ((this._hass.states['sensor.radio_pl_now_playing'] || {}).attributes || {}).alias || {}; return a[e] && this._hass.states[a[e]] ? a[e] : e; }
+  _units() { const m = new Map(); this._targets().forEach((e) => { const id = this._cn(e); if (!m.has(id)) m.set(id, {id, t: e, sel: true}); }); this._playing(true).forEach((e) => { const id = this._cn(e); if (!m.has(id)) m.set(id, {id, t: e, sel: false}); }); return [...m.values()]; }
+  _foc1() {   // sterowane urządzenie; '' = razem
+    const U = this._units(); if (U.length < 2) return ''; if (this._foc && U.some((u) => u.id === this._foc)) return this._foc; const S = U.filter((u) => u.sel);
+    if (S.length > 1) return ''; const P = this._playing(true).map((e) => this._cn(e)); return S.length && P.includes(S[0].id) ? S[0].id : P[0] || U[0].id; }
+  _playT() { const f = this._foc1(); return f ? [this._units().find((u) => u.id === f).t] : this._targets(); }
+  _renderUn() {
+    const box = this.shadowRoot.getElementById('un'), U = this._units(), on = U.length > 1; box.hidden = !on; this.shadowRoot.querySelector('ha-card').classList.toggle('mu', on); if (!on) { box.innerHTML = ''; return; }
+    const f = this._foc1(), me = this._cn(this._selfEnt()), n = U.filter((u) => u.sel).length, nm = (u) => (u.id === me ? t_('To urządzenie') : this._hass.states[u.t].attributes.friendly_name || u.t);
+    const h = (n > 1 ? `<button data-un="*" class="${f ? '' : 'on'}" aria-pressed="${!f}"><b>${t_('Razem')}</b><small>${t_('wybrane: ')}${n}</small></button>` : '') + U.map((u) => { const s = this._playing(true).includes(u.id) ? this._stationOf(u.id) : null; return `<button data-un="${esc(u.id)}" class="${f === u.id ? 'on' : ''}" aria-pressed="${f === u.id}"><b>${esc(nm(u))}</b><small>${esc(s ? s.name : t_('nic nie gra'))}</small></button>`; }).join(''); if (box._h !== h) { box._h = h; box.innerHTML = h; }
   }
   // pierwszy grajacy odtwarzacz radiowy
   // grajace odtwarzacze pogrupowane wg stacji: osobny blok „teraz gra” dla kazdej stacji
@@ -198,7 +216,7 @@ class RadioPlCard extends HTMLElement {
   }
   _active() { const l = this._playing(); if (!l.length) return null; const e = l[0]; return {eid: e, st: this._stationOf(e), state: this._hass.states[e].state}; }
   // urzadzenia, na ktorych dzialaja przyciski: te, na ktorych gra radio; gdy nic nie gra - wybrane w karcie
-  _ctl() { const p = this._playing(); return p.length ? p : this._targets(); }
+  _ctl() { const f = this._foc1(); if (f) return [f]; const p = this._playing(), S = new Set(this._targets().map((e) => this._cn(e))), s = p.filter((e) => S.has(this._cn(e))); return s.length ? s : p.length && !S.size ? p : this._targets(); }
   _call(d, s, data) { return this._hass.callService(d, s, data); }
   _toast(t) { const m = this.shadowRoot.getElementById('msg'); m.textContent = t; m.hidden = false; clearTimeout(this._mt); this._mt = setTimeout(() => { m.hidden = true; }, 4000); }
   // głośność krokami (Android TV Remote): encja, która umie tylko ciszej / głośniej, albo Cast bez regulacji (dekoder przez HDMI) z encją Remote o tej samej nazwie
@@ -224,7 +242,7 @@ class RadioPlCard extends HTMLElement {
     if (fv) { const id = fv.dataset.fav; if (this._fav.has(id)) this._fav.delete(id); else this._fav.add(id); LS.set('radio_pl_fav', [...this._fav]); this._renderTabs(); this._renderGrid(); return; }
     if (e.target.closest('#more')) { this._lim += 60; this._renderGrid(); return; }
     const tl = e.target.closest('[data-st]'); if (!tl) return;
-    const t = this._targets();
+    const t = this._playT();
     if (!t.length) { this._dd('dev'); this._toast(t_('Najpierw wybierz urządzenia, na których ma grać radio.')); return; }
     this._step = null; clearTimeout(this._stepT);
     this._call('radio_pl', 'play', {station: tl.dataset.st, entity_id: t});
@@ -243,7 +261,7 @@ class RadioPlCard extends HTMLElement {
     }, 700);
   }
   // stacja wybrana strzalka, zanim urzadzenie potwierdzi zmiane
-  _stepOf(g) { const w = this._step; return w && w.from === g.st.id && Date.now() - w.t < 10000 ? w.st : null; }
+  _stepOf(g) { const w = this._step; return w && w.from === g.st.id && w.eids.some((e) => g.eids.includes(e)) && Date.now() - w.t < 10000 ? w.st : null; }
   _npClick(e) {
     const sb = e.target.closest('[data-sl]'); if (sb) { const bk = sb.closest('[data-sid]'), gg = bk ? this._npGroups().find((x) => x.st.id === bk.dataset.sid) : null; if (gg) { this._call('radio_pl', 'sleep', {minutes: +sb.dataset.sl, entity_id: gg.eids}); this._slpMenu = null; this._toast(+sb.dataset.sl ? t_('Radio wyłączy się za ') + sb.dataset.sl + ' min' : t_('Minutnik wyłączony')); setTimeout(() => this._renderNp(), 300); } return; }
     const b = e.target.closest('[data-act]'); if (!b) return; const blk = b.closest('[data-sid]'), g = blk ? this._npGroups().find((x) => x.st.id === blk.dataset.sid) : null; if (!g) return;
@@ -255,7 +273,7 @@ class RadioPlCard extends HTMLElement {
   }
   _toggleDev(eid) {
     const s = new Set(this._targets()); if (s.has(eid)) s.delete(eid); else s.add(eid);   // przy zmianie wyboru odrzucamy niewidoczne odtwarzacze
-    this._sel = [...s]; LS.set('radio_pl_sel', this._sel); this._renderDevs(); this._refreshState(true);
+    this._sel = [...s]; this._foc = s.has(eid) && s.size === 1 ? this._cn(eid) : ''; LS.set('radio_pl_sel', this._sel); this._renderDevs(); this._refreshState(true);
     this._hass.callWS({type: 'radio_pl/set_targets', targets: this._sel}).catch(() => {});   // domyślne dla wszystkich ekranów (tylko administrator)
   }
 
@@ -314,14 +332,14 @@ class RadioPlCard extends HTMLElement {
   }
   _logo(s) { return s.logo ? `background-image:url('${esc(s.logo)}')` : `background:${esc(s.color || '#666')}`; }
   _renderGrid() {
-    const g = this.shadowRoot.getElementById('grid'); if (!this._stations) return; const l = this._list(), act = this._active(), shown = l.slice(0, this._lim), cnt = {}; let sec = ''; l.forEach((s) => { const k = this._sec(s); cnt[k] = (cnt[k] || 0) + 1; });
-    g.innerHTML = shown.length ? shown.map((s) => { const on = act && act.st.id === s.id, fv = this._fav.has(s.id), gr = (this._tab === 'all' || this._tab === 'fav' ? [this._net(s)] : []).concat(s.groups || []).slice(0, 3).map(tc).join(' · '), k = this._sec(s), h = k && k !== sec ? `<div class="sec">${esc(tc(k))}<small>${cnt[k]}</small></div>` : ''; sec = k; return `${h}<div class="tl${on ? ' on' : ''}" data-st="${esc(s.id)}" role="button" tabindex="0"><div class="lg" style="${this._logo(s)}">${s.logo ? '' : esc(initials(s.name))}</div><div class="nm"><b>${esc(s.name)}</b>${gr ? `<small>${esc(gr)}</small>` : ''}</div>${on && act.state === 'playing' ? '<div class="eq"><i></i><i></i><i></i></div>' : ''}<button class="fv${fv ? ' on' : ''}" data-fav="${esc(s.id)}" aria-label="${t_('Ulubiona')}"><ha-icon icon="${fv ? 'mdi:heart' : 'mdi:heart-outline'}"></ha-icon></button></div>`; }).join('')
+    const g = this.shadowRoot.getElementById('grid'); if (!this._stations) return; const l = this._list(), act = new Map(this._npGroups().map((x) => [x.st.id, x.state])), shown = l.slice(0, this._lim), cnt = {}; let sec = ''; l.forEach((s) => { const k = this._sec(s); cnt[k] = (cnt[k] || 0) + 1; });
+    g.innerHTML = shown.length ? shown.map((s) => { const on = act.has(s.id), fv = this._fav.has(s.id), gr = (this._tab === 'all' || this._tab === 'fav' ? [this._net(s)] : []).concat(s.groups || []).slice(0, 3).map(tc).join(' · '), k = this._sec(s), h = k && k !== sec ? `<div class="sec">${esc(tc(k))}<small>${cnt[k]}</small></div>` : ''; sec = k; return `${h}<div class="tl${on ? ' on' : ''}" data-st="${esc(s.id)}" role="button" tabindex="0"><div class="lg" style="${this._logo(s)}">${s.logo ? '' : esc(initials(s.name))}</div><div class="nm"><b>${esc(s.name)}</b>${gr ? `<small>${esc(gr)}</small>` : ''}</div>${on && act.get(s.id) === 'playing' ? '<div class="eq"><i></i><i></i><i></i></div>' : ''}<button class="fv${fv ? ' on' : ''}" data-fav="${esc(s.id)}" aria-label="${t_('Ulubiona')}"><ha-icon icon="${fv ? 'mdi:heart' : 'mdi:heart-outline'}"></ha-icon></button></div>`; }).join('')
       + (l.length > shown.length ? `<button class="pill more" id="more" style="grid-column:1/-1">${t_('Pokaż więcej')} (${l.length - shown.length})</button>` : '') : `<div class="empty">${this._tab === 'fav' ? t_('Dotknij serca przy stacji, aby dodać ją do ulubionych.') : t_('Brak stacji dla tego wyszukiwania.')}</div>`;
   }
   _refreshState(force) {
     if (!this._hass || !this._stations) return;
-    const act = this._active(), key = JSON.stringify([this._npGroups().map((g) => [g.st.id, g.state, g.eids]), ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {}, this._ctl().map((e) => this._hass.states[e].state + (this._hass.states[e].attributes.volume_level ?? '') + this._stepEnt(e))]);
-    if (key !== this._lastKey || force) { this._lastKey = key; this._renderNp(act); this._renderGrid(); this._renderVol(); this._renderDevs(); this._tick(); }
+    const act = this._active(), key = JSON.stringify([this._foc1(), this._units(), this._playing(true).map((e) => (this._stationOf(e) || {}).id), this._npGroups().map((g) => [g.st.id, g.state, g.eids]), ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {}, this._ctl().map((e) => this._hass.states[e].state + (this._hass.states[e].attributes.volume_level ?? '') + this._stepEnt(e))]);
+    if (key !== this._lastKey || force) { this._lastKey = key; this._renderUn(); this._renderNp(act); this._renderGrid(); this._renderVol(); this._renderDevs(); this._tick(); }
   }
   _renderVol() {
     const sv = this._volSplit(), t = sv.sl, vr = this.shadowRoot.getElementById('vr'), vv = this.shadowRoot.getElementById('vv'), mu = this.shadowRoot.getElementById('mute');
@@ -332,7 +350,7 @@ class RadioPlCard extends HTMLElement {
   }
   _renderNp() {
     const np = this.shadowRoot.getElementById('np'), gs = this._npGroups();
-    if (!gs.length) { const names = this._ctl().map((e) => this._hass.states[e].attributes.friendly_name || e); np.innerHTML = `<div class="np"><div class="cv" style="background:var(--divider-color)"><ha-icon icon="mdi:radio"></ha-icon></div><div class="ti"><b>${t_('Nic nie gra')}</b><span>${names.length ? t_('Wybierz stację z listy') : t_('Wybierz urządzenia i stację')}</span><small>${esc(names.join(', '))}</small></div></div>`; return; }
+    if (!gs.length) { const names = this._ctl().map((e) => this._hass.states[e].attributes.friendly_name || e); np.innerHTML = `<div class="np"><div class="cv" style="background:var(--divider-color)"><ha-icon icon="mdi:radio"></ha-icon></div><div class="ti"><b>${t_('Nic nie gra')}</b><span>${this._foc1() ? t_('Wybierz stację dla tego urządzenia') : names.length ? t_('Wybierz stację z listy') : t_('Wybierz urządzenia i stację')}</span><small>${esc(names.join(', '))}</small></div></div>`; return; }
     const slAll = ((this._hass.states['sensor.radio_pl_now_playing'] || {attributes: {}}).attributes.sleep) || {};
     np.innerHTML = gs.map((g) => {
       const nx = this._stepOf(g), sv = nx || g.st, info = nx ? {} : this._np[g.st.id] || {}, cover = info.cover || sv.logo, track = info.title ? (info.artist ? info.artist + ' – ' + info.title : info.title) : (info.gap ? t_('Wiadomości lub reklamy') : '');
