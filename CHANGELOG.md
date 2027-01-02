@@ -1,6 +1,6 @@
 # Changelog / Historia zmian
 
-## 1.4.0 – w przygotowaniu / in progress
+## 1.4.0 – 2027-01-02
 
 **Restart Home Assistanta:** potrzebny po aktualizacji. / **Home Assistant restart:** required after the update.
 
